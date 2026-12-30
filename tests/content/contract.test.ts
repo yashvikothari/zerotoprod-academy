@@ -7,6 +7,7 @@ import {
   lessonSchema,
   lessonSummarySchema,
   type Block,
+  type LessonSummary,
   type Lesson,
   type Question,
 } from '../../src/content/schema';
@@ -168,7 +169,7 @@ describe('content contract', () => {
 });
 
 describe('learning path', () => {
-  const available = new Map(
+  const available = new Map<string, LessonSummary>(
     TRACKS.flatMap((t) =>
       t.status === 'available' ? t.lessonIndex.map((l) => [lessonRef(t.id, l.id), l] as const) : [],
     ),

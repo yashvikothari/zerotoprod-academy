@@ -16,18 +16,14 @@ describe('safe storage', () => {
 
   it('keeps working in memory when the quota is exceeded', () => {
     let full = false;
+    const store = new Map<string, string>();
     const backend = {
-      store: new Map<string, string>(),
-      getItem(k: string) {
-        return this.store.get(k) ?? null;
-      },
-      setItem(k: string, v: string) {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
         if (full) throw new Error('QuotaExceededError');
-        this.store.set(k, v);
+        store.set(k, v);
       },
-      removeItem(k: string) {
-        this.store.delete(k);
-      },
+      removeItem: (k: string) => store.delete(k),
     } as unknown as Storage;
     const s = createSafeStringStorage(() => backend);
     expect(useRuntimeStore.getState().storageUnavailable).toBe(false);
