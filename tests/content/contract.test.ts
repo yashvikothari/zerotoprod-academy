@@ -189,7 +189,7 @@ describe('learning path', () => {
   });
 
   it('places every lesson after its prerequisites, with known ids and no cycles', () => {
-    const order = START_FROM_ZERO.flatMap((e) => ('ref' in e ? [e.ref] : []));
+    const order: string[] = START_FROM_ZERO.flatMap((e) => ('ref' in e ? [e.ref] : []));
     for (const [ref, l] of available) {
       for (const p of l.prerequisites) {
         expect(available.has(p), `${ref} prerequisite ${p} exists`).toBe(true);
