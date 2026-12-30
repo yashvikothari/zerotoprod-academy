@@ -17,7 +17,7 @@ export default function TrackPage() {
   const track = getTrack(trackId);
   useDocumentTitle(track?.title ?? 'Not found');
   const [q, setQ] = useState('');
-  const lessons = track ? trackLessons(track) : [];
+  const lessons = useMemo(() => (track ? trackLessons(track) : []), [track]);
   const filtered = useMemo(() => {
     const n = normalize(q);
     if (!n) return lessons;

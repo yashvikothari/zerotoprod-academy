@@ -3,7 +3,7 @@
   var theme = 'dark';
   try {
     if (window.localStorage.getItem('ztp-theme') === 'light') theme = 'light';
-  } catch (_e) {
+  } catch {
     // Storage unavailable: keep the dark default.
   }
   var root = document.documentElement;

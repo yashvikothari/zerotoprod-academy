@@ -46,10 +46,10 @@ export function CodeBlock({ code, lang, caption, destructive }: Props) {
           </span>
         </button>
       </div>
-      {/* Scrollable code must be keyboard-focusable (WCAG 2.1.1). */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+      {/* Scrollable code must be keyboard-focusable (WCAG 2.1.1), so it is a labelled region. */}
       <pre
         className="overflow-x-auto p-3 text-sm leading-relaxed"
+        role="region"
         tabIndex={0}
         aria-label={caption ?? `${lang} code`}
       >
