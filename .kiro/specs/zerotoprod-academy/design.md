@@ -42,7 +42,7 @@ flowchart LR
 | Build | Vite 6 | Fast dev server, static output, native code splitting. |
 | UI | React 18 + TypeScript 5 (`strict`) | Required by project rules. |
 | Styling | Tailwind CSS v4 (`@tailwindcss/vite`) with CSS-variable design tokens | Required. Tokens as CSS variables allow a single source for both themes and the contrast test. |
-| Routing | `react-router` v7 (library mode, `createBrowserRouter`, `lazy` routes) | Clean URLs with SPA rewrites, per-route code splitting. |
+| Routing | `react-router` v7 (declarative mode: `BrowserRouter` + `Routes`, pages via `React.lazy`) | Clean URLs with SPA rewrites, per-route code splitting, and the same routes render in tests through `MemoryRouter`. |
 | State | Zustand 5 with `persist` middleware | Required. Small and supports `version` + `migrate`. |
 | Validation | Zod 3 | Validates imported JSON, persisted state on load, and tool-state paste (trust boundaries, R2.6). Also used by content tests. |
 | Icons | `lucide-react` (per-icon imports) | Tree-shakeable, no runtime fetch. |
@@ -99,8 +99,8 @@ zerotoprod-academy/
 │  │  ├─ FlowDiagram.tsx          # generic renderer for declarative flow specs
 │  │  └─ custom/                  # escape-hatch diagrams registered by id
 │  ├─ store/
-│  │  ├─ index.ts                 # create() with persist, slices combined
-│  │  ├─ slices/{progress,gamification,bookmarks,settings,toolState}.ts
+│  │  ├─ index.ts                 # create() with persist; progress, XP/streak, bookmarks, settings, toolState actions
+│  │  ├─ runtime.ts, safeStorage.ts # storage-health flags and the never-throwing storage wrapper
 │  │  ├─ persistSchema.ts         # zod schema for PersistedState (current version)
 │  │  ├─ migrations.ts
 │  │  └─ importExport.ts
