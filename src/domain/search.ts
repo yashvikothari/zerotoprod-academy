@@ -1,5 +1,5 @@
 export interface SearchItem {
-  kind: 'lesson' | 'term' | 'tool';
+  kind: 'lesson' | 'term' | 'tool' | 'lab';
   id: string;
   title: string;
   /** Secondary fields: summary, aliases, definition, tags. */

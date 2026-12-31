@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { BookOpen, GraduationCap, Wrench } from 'lucide-react';
+import { BookOpen, GraduationCap, Wrench, FlaskConical } from 'lucide-react';
 import { search } from '../../domain/search';
 import { Dialog } from '../../ui/Dialog';
 import { searchItems } from './searchIndex';
 
-const ICON = { lesson: GraduationCap, term: BookOpen, tool: Wrench } as const;
+const ICON = { lesson: GraduationCap, term: BookOpen, tool: Wrench, lab: FlaskConical } as const;
 
 export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [q, setQ] = useState('');
