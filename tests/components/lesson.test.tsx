@@ -22,7 +22,11 @@ describe('lesson player', () => {
     expect(mental.some((x) => x.startsWith('5. Quick Check'))).toBe(false);
     expect(screen.getByText('Stage 4 of 6: Parallel Telemetry & Data')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Practice Lab/ }));
+    await user.click(
+      within(screen.getByRole('group', { name: 'Lesson view' })).getByRole('button', {
+        name: /Practice Lab/,
+      }),
+    );
     expect(useAppStore.getState().settings.lessonView).toBe('lab');
     const lab = h2();
     const idx = ['3. Hands-on', '4. Production trap', '5. Quick Check'].map((t) =>
