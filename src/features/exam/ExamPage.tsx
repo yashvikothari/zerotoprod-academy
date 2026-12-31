@@ -159,11 +159,11 @@ export default function ExamPage() {
           className="space-y-4"
         >
           {questions.map(({ q, options }, i) => (
-            <fieldset key={q.id} className="rounded-xl border border-border bg-surface p-4">
+            <fieldset key={q.id} className="min-w-0 rounded-xl border border-border bg-surface p-4">
               <legend className="px-1 text-sm font-semibold text-muted">
                 Question {i + 1} of {EXAM_QUESTIONS.length} · {getTrack(q.trackId)?.shortTitle}
               </legend>
-              <p className="mb-2">{q.scenario}</p>
+              <p className="mb-2 [overflow-wrap:anywhere]">{q.scenario}</p>
               <div className="space-y-1">
                 {options.map((o) => (
                   <label key={o.id} className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-2 py-2 hover:bg-surface-2">
@@ -175,7 +175,7 @@ export default function ExamPage() {
                       onChange={() => setAnswers({ ...answers, [q.id]: o.id })}
                       className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
                     />
-                    <span>{o.text}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{o.text}</span>
                   </label>
                 ))}
               </div>

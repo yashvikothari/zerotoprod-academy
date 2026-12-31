@@ -52,7 +52,7 @@ function DrillLab({ scenario, onInteract }: WidgetProps & { scenario: DrillScena
         onClick={() => run(a.id)}
         disabled={succeeded.has(a.id)}
         className={cn(
-          'w-full rounded-lg border px-3 py-2 text-left font-mono text-xs leading-relaxed break-words',
+          'w-full rounded-lg border px-3 py-2 text-left font-mono text-xs leading-relaxed [overflow-wrap:anywhere]',
           succeeded.has(a.id) ? 'border-border text-muted' : 'border-border-strong hover:bg-surface-2',
         )}
       >
@@ -94,8 +94,8 @@ function DrillLab({ scenario, onInteract }: WidgetProps & { scenario: DrillScena
           </ul>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-3">
             <section aria-labelledby={`${scenario.id}-inspect`}>
               <h4 id={`${scenario.id}-inspect`} className="mb-1 flex items-center gap-2 text-sm font-semibold">
                 <Search size={16} aria-hidden="true" /> Inspect
@@ -111,7 +111,7 @@ function DrillLab({ scenario, onInteract }: WidgetProps & { scenario: DrillScena
             </section>
           </div>
 
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             <section aria-labelledby={`${scenario.id}-goals`}>
               <h4 id={`${scenario.id}-goals`} className="mb-1 text-sm font-semibold">
                 Goals ({r.goalsMet.length}/{scenario.goals.length})
