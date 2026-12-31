@@ -165,6 +165,11 @@ export function mergeStates(local: PersistedState, incoming: PersistedState): Pe
     bookmarks,
     toolState: { ...incoming.toolState, ...local.toolState },
     settings: local.settings,
+    exam: {
+      attempts: [...new Map([...local.exam.attempts, ...incoming.exam.attempts].map((a) => [a.id, a])).values()]
+        .sort((a, b) => a.takenAt.localeCompare(b.takenAt))
+        .slice(-50),
+    },
     ...(local.lastVisited || incoming.lastVisited
       ? { lastVisited: local.lastVisited ?? incoming.lastVisited }
       : {}),

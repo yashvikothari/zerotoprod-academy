@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { TRACK_IDS } from '../content/schema';
 
-export const PERSIST_VERSION = 1;
+export const PERSIST_VERSION = 2;
 export const STORAGE_KEY = 'ztp-academy';
 export const THEME_KEY = 'ztp-theme';
 
@@ -32,6 +32,21 @@ export const settingsSchema = z.object({
   reducedMotion: z.enum(['system', 'on', 'off']),
   seenWelcome: z.boolean(),
   lastSeenLiveTrackIds: z.array(z.enum(TRACK_IDS)),
+  /** How the learner browses: the 6-stage ladder or the 6 domain tracks. */
+  navMode: z.enum(['stages', 'tracks']),
+  /** Which half of a lesson is shown: the concepts or the hands-on part. */
+  lessonView: z.enum(['mental', 'lab']),
+});
+
+const trackScores = z.object(Object.fromEntries(TRACK_IDS.map((t) => [t, z.number().min(0).max(100)])) as Record<(typeof TRACK_IDS)[number], z.ZodNumber>);
+
+export const examAttemptSchema = z.object({
+  id: z.string().min(1).max(40),
+  takenAt: z.string(),
+  /** questionId -> answered correctly */
+  answers: z.record(z.string(), z.boolean()),
+  axes: trackScores,
+  overall: z.number().min(0).max(100),
 });
 
 export const persistedStateSchema = z.object({
@@ -47,11 +62,13 @@ export const persistedStateSchema = z.object({
   toolState: z.record(z.string(), z.unknown()),
   settings: settingsSchema,
   lastVisited: z.string().optional(),
+  exam: z.object({ attempts: z.array(examAttemptSchema).max(50) }),
 });
 
 export type PersistedState = z.infer<typeof persistedStateSchema>;
 export type Bookmark = z.infer<typeof bookmarkSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
+export type ExamAttempt = z.infer<typeof examAttemptSchema>;
 
 export function initialPersistedState(): PersistedState {
   return {
@@ -65,6 +82,9 @@ export function initialPersistedState(): PersistedState {
       reducedMotion: 'system',
       seenWelcome: false,
       lastSeenLiveTrackIds: [],
+      navMode: 'stages',
+      lessonView: 'mental',
     },
+    exam: { attempts: [] },
   };
 }

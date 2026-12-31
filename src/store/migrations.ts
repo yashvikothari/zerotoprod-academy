@@ -7,6 +7,17 @@ import { PERSIST_VERSION } from './persistSchema';
 const MIGRATIONS: Record<number, (state: unknown) => unknown> = {
   // 0 -> 1: version 0 never shipped; it is listed so the chain shape is exercised by tests.
   0: (state) => state,
+  // 1 -> 2: stage ladder navigation, lesson view toggle and exam results.
+  1: (state) => {
+    if (typeof state !== 'object' || state === null) return state;
+    const s = state as Record<string, unknown>;
+    const settings = (typeof s.settings === 'object' && s.settings !== null ? s.settings : {}) as Record<string, unknown>;
+    return {
+      ...s,
+      settings: { navMode: 'stages', lessonView: 'mental', ...settings },
+      exam: s.exam ?? { attempts: [] },
+    };
+  },
 };
 
 export class MigrationError extends Error {}

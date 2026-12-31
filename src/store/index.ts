@@ -21,6 +21,7 @@ import {
   type Bookmark,
   type PersistedState,
   type Settings,
+  type ExamAttempt,
 } from './persistSchema';
 import { backupCorrupt, createPersistStorage, createSafeStringStorage } from './safeStorage';
 import { mergeStates } from './importExport';
@@ -38,6 +39,9 @@ export interface Actions {
   setReducedMotion: (v: Settings['reducedMotion']) => void;
   markWelcomeSeen: () => void;
   setLastSeenLiveTracks: (ids: TrackId[]) => void;
+  setNavMode: (mode: Settings['navMode']) => void;
+  setLessonView: (view: Settings['lessonView']) => void;
+  recordExamAttempt: (attempt: ExamAttempt, xpAmount: number) => void;
   setToolState: (widgetId: string, value: unknown) => void;
   clearToolState: (widgetId: string) => void;
   setLastVisited: (ref: LessonRef) => void;
@@ -60,6 +64,7 @@ export function pickPersisted(s: AppState | PersistedState): PersistedState {
     bookmarks: s.bookmarks,
     toolState: s.toolState,
     settings: s.settings,
+    exam: s.exam,
   };
   if (s.lastVisited) out.lastVisited = s.lastVisited;
   return out;
@@ -167,6 +172,13 @@ export const useAppStore = create<AppState>()(
         markWelcomeSeen: () => set((s) => ({ settings: { ...s.settings, seenWelcome: true } })),
         setLastSeenLiveTracks: (ids) =>
           set((s) => ({ settings: { ...s.settings, lastSeenLiveTrackIds: ids } })),
+
+        setNavMode: (navMode) => set((s) => ({ settings: { ...s.settings, navMode } })),
+        setLessonView: (lessonView) => set((s) => ({ settings: { ...s.settings, lessonView } })),
+        recordExamAttempt: (attempt, xpAmount) => {
+          set((s) => ({ exam: { attempts: [...s.exam.attempts, attempt].slice(-50) } }));
+          get().awardXp('exam:first-attempt', xpAmount);
+        },
 
         setToolState: (widgetId, value) =>
           set((s) => ({ toolState: { ...s.toolState, [widgetId]: value } })),
