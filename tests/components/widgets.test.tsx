@@ -47,6 +47,10 @@ describe.each(WIDGETS.map((w) => [w.id, w.title] as const))('widget %s', (id, ti
         .queryAllByRole('button')
         .filter((b) => b.hasAttribute('aria-pressed'))
         .slice(0, 3),
+      ...within(region)
+        .queryAllByRole('button')
+        .filter((b) => !/Reset|Copy inputs|Paste inputs|Model limits|hint|data table/i.test(b.textContent ?? ''))
+        .slice(0, 2),
     ];
     for (const el of candidates) {
       if (onInteract.mock.calls.length > 0) break;
