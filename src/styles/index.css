@@ -82,6 +82,10 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
+  /* Browsers give fieldsets min-width: min-content, which lets long content push the page wider than a phone. */
+  fieldset {
+    min-width: 0;
+  }
   code,
   kbd,
   pre {

@@ -26,7 +26,7 @@ export function TrackCard({
   return (
     <Link
       to={`/tracks/${track.id}`}
-      className="group flex items-center gap-4 rounded-xl border border-border bg-surface p-4 hover:border-border-strong"
+      className="group flex min-w-0 items-center gap-4 rounded-xl border border-border bg-surface p-4 hover:border-border-strong"
     >
       <ProgressRing
         value={fraction}

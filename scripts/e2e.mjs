@@ -204,6 +204,8 @@ for (const theme of ['dark', 'light']) {
         (await page.getByRole('button', { name: 'Switch to light theme' }).count())
       ) {
         await page.getByRole('button', { name: 'Switch to light theme' }).click();
+        // Buttons animate their colours; let the transition finish before measuring contrast.
+        await page.waitForTimeout(500);
       }
       await page.addScriptTag({ content: axeSource });
       const result = await page.evaluate(async () => {
