@@ -24,6 +24,23 @@ export const TIER_LABEL: Record<Tier, string> = {
   production: 'Production-Ready',
 };
 
+/** The six rungs of the "Start from Zero" ladder. */
+export const STAGE_NUMBERS = [1, 2, 3, 4, 5, 6] as const;
+export type StageNumber = (typeof STAGE_NUMBERS)[number];
+
+/** Symptoms a learner can jump from ("my pod keeps restarting") to the lessons and labs that explain them. */
+export const SYMPTOM_IDS = [
+  'pod-oom-restarts',
+  'db-locks',
+  '502-tls',
+  'config-reverted',
+  'cost-leak',
+  'slo-timeout',
+  'secret-leak',
+  'bad-deploy',
+] as const;
+export type SymptomId = (typeof SYMPTOM_IDS)[number];
+
 /** `${trackId}/${lessonId}`, for example `databases/indexes-query-plans`. */
 export type LessonRef = `${TrackId}/${string}`;
 
@@ -119,6 +136,10 @@ export interface LessonSummary {
   tags: string[];
   prerequisites: LessonRef[];
   questionCount: number;
+  /** Position on the Start from Zero ladder. Prerequisites must sit in the same or an earlier stage. */
+  stage: StageNumber;
+  /** Symptoms this lesson helps diagnose, for the Symptom Quick-Jump filter. */
+  symptoms: SymptomId[];
 }
 
 export interface Lesson extends LessonSummary {
@@ -282,6 +303,8 @@ export const lessonSummarySchema = z.object({
   tags: z.array(z.string()),
   prerequisites: z.array(z.string()),
   questionCount: z.number().int().min(0),
+  stage: z.number().int().min(1).max(6),
+  symptoms: z.array(z.enum(SYMPTOM_IDS)),
 });
 
 export const lessonSchema = lessonSummarySchema.extend({
@@ -297,7 +320,7 @@ export const lessonSchema = lessonSummarySchema.extend({
     fix: blocks,
     prevention: blocks,
   }),
-  quickCheck: z.array(questionSchema).min(3),
+  quickCheck: z.array(questionSchema).min(3).max(5),
   glossaryTerms: z.array(nonEmpty).min(1),
 });
 
