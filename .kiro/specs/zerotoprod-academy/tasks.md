@@ -121,50 +121,55 @@ Tasks are ordered so the platform works end to end early (a vertical slice with 
 
 Each task below includes: the pure sim engine with unit tests for its documented behaviors, the widget component with a "Model limits" note, the full 5-part lesson, at least 3 Quick Check questions with 3-tier hints, glossary terms, path and registry entries.
 
-- [ ] 18. Lesson 1.1 Relational Modeling & Normalization: `normalization.ts` + Normalization Lab. _Requirements: 13 (1.1), 13.1, 13.2, 13.4_
-- [ ] 19. Lesson 1.2 ACID & Transactions (introduces WAL): `transactions.ts` + Transaction Timeline with isolation-level presets. _Requirements: 13 (1.2), 13.1, 13.2, 13.4_
-- [ ] 20. Lesson 1.4 MVCC, Autovacuum & Table Bloat: `mvccBloat.ts` + Bloat Simulator and custom tuple-version diagram. _Requirements: 13 (1.4), 13.1, 13.2, 13.4_
-- [ ] 21. Lesson 1.5 Connection Pooling with PgBouncer: `poolSim.ts` (Erlang C) + Pool Simulator (tool). _Requirements: 13 (1.5), 13.1 to 13.4_
-- [ ] 22. Lesson 1.6 Replication, Failover & PITR: `rpoRto.ts` (3 scenarios) + RPO/RTO Calculator (tool) with failover timeline. _Requirements: 13 (1.6), 13.1 to 13.4_
-- [ ] 23. Lesson 1.7 Object Storage & Versioning: `bucket.ts` + Bucket Lab. _Requirements: 13 (1.7), 13.1, 13.2, 13.4_
-- [ ] 24. Lesson 1.8 Redis Caching Patterns: `cacheSim.ts` (eviction policies, stampede) + Cache Simulator (tool). _Requirements: 13 (1.8), 13.1 to 13.4_
-- [ ] 25. Track 1 checkpoint: Databases glossary complete, track view fully populated, all content tests green, axe on one lesson per tier.
+- [x] 18. Lesson 1.1 Relational Modeling & Normalization: `normalization.ts` + Normalization Lab. _Requirements: 13 (1.1), 13.1, 13.2, 13.4_
+- [x] 19. Lesson 1.2 ACID & Transactions (introduces WAL): `transactions.ts` + Transaction Timeline with isolation-level presets. _Requirements: 13 (1.2), 13.1, 13.2, 13.4_
+- [x] 20. Lesson 1.4 MVCC, Autovacuum & Table Bloat: `mvccBloat.ts` + Bloat Simulator and custom tuple-version diagram. _Requirements: 13 (1.4), 13.1, 13.2, 13.4_
+- [x] 21. Lesson 1.5 Connection Pooling with PgBouncer: `poolSim.ts` (Erlang C) + Pool Simulator (tool). _Requirements: 13 (1.5), 13.1 to 13.4_
+- [x] 22. Lesson 1.6 Replication, Failover & PITR: `rpoRto.ts` (3 scenarios) + RPO/RTO Calculator (tool) with failover timeline. _Requirements: 13 (1.6), 13.1 to 13.4_
+- [x] 23. Lesson 1.7 Object Storage & Versioning: `bucket.ts` + Bucket Lab. _Requirements: 13 (1.7), 13.1, 13.2, 13.4_
+- [x] 24. Lesson 1.8 Redis Caching Patterns: `cacheSim.ts` (eviction policies, stampede) + Cache Simulator (tool). _Requirements: 13 (1.8), 13.1 to 13.4_
+- [x] 25. Track 1 checkpoint: Databases glossary complete, track view fully populated, all content tests green, axe on one lesson per tier.
   - _Requirements: 5, 10, 13, 17.7_
+  - Done: 8 lessons, 60 glossary terms; the export reminder deferred from task 14 now appears after every fifth completed lesson.
 
 ## Phase 6: Track 2, DevOps & Delivery
 
 Same definition of done as Phase 5.
 
-- [ ] 26. Lesson 2.1 Linux Fundamentals: `linuxShell.ts` (virtual FS, permissions, processes, sockets, systemd, journal, allow-listed commands) + Linux Sandbox with 3 missions and mobile command chips. _Requirements: 14 (2.1), 14.1, 14.2, 14.4_
-- [ ] 27. Lesson 2.2 Git Workflows & Safe Reverts: `gitGraph.ts` + Git Graph Lab with shared-history safety warnings. _Requirements: 14 (2.2), 14.1, 14.2, 14.4_
-- [ ] 28. Lesson 2.3 Docker Multi-Stage Builds & Layer Caching: `dockerfile.ts` (parser, cache simulation, size model, rules DF001 to DF008) + Dockerfile Optimizer (tool). _Requirements: 14 (2.3), 14.1, 14.3, 14.4_
-- [ ] 29. Lesson 2.4 CI/CD Pipelines: `pipeline.ts` (DAG validation, critical path, run with failure injection) + Pipeline Builder (tool, button-based editing). _Requirements: 14 (2.4), 14.1, 14.3, 14.4, 16.6_
-- [ ] 30. Lesson 2.5 Kubernetes Primitives I: `cluster.ts` (reconcile loop, scheduling, endpoints, request trace) + Cluster Visualizer. _Requirements: 14 (2.5), 14.1, 14.4_
-- [ ] 31. Lesson 2.6 Kubernetes Primitives II: `hpaPdb.ts` (HPA formula, tolerance, stabilization, PDB eviction) + Scaling & Disruption Lab with ConfigMap/Secret panel. _Requirements: 14 (2.6), 14.1, 14.4_
-- [ ] 32. Lesson 2.7 Helm & GitOps Reconciliation: `gitops.ts` (mini template renderer, diff, sync policies) + GitOps Drift Simulator. _Requirements: 14 (2.7), 14.1, 14.4_
-- [ ] 33. Lesson 2.8 Blue-Green & Canary Rollouts: `rollout.ts` (traffic split, seeded metrics, analysis, rollback) + Rollout Simulator (tool) with strategy comparison. _Requirements: 14 (2.8), 14.1, 14.3, 14.4_
-- [ ] 34. Track 2 checkpoint: DevOps glossary complete, full Start from Zero path (16 lessons) validated, all content tests green.
+- [x] 26. Lesson 2.1 Linux Fundamentals: `linuxShell.ts` (virtual FS, permissions, processes, sockets, systemd, journal, allow-listed commands) + Linux Sandbox with 3 missions and mobile command chips. _Requirements: 14 (2.1), 14.1, 14.2, 14.4_
+- [x] 27. Lesson 2.2 Git Workflows & Safe Reverts: `gitGraph.ts` + Git Graph Lab with shared-history safety warnings. _Requirements: 14 (2.2), 14.1, 14.2, 14.4_
+- [x] 28. Lesson 2.3 Docker Multi-Stage Builds & Layer Caching: `dockerfile.ts` (parser, cache simulation, size model, rules DF001 to DF008) + Dockerfile Optimizer (tool). _Requirements: 14 (2.3), 14.1, 14.3, 14.4_
+- [x] 29. Lesson 2.4 CI/CD Pipelines: `pipeline.ts` (DAG validation, critical path, run with failure injection) + Pipeline Builder (tool, button-based editing). _Requirements: 14 (2.4), 14.1, 14.3, 14.4, 16.6_
+- [x] 30. Lesson 2.5 Kubernetes Primitives I: `cluster.ts` (reconcile loop, scheduling, endpoints, request trace) + Cluster Visualizer. _Requirements: 14 (2.5), 14.1, 14.4_
+- [x] 31. Lesson 2.6 Kubernetes Primitives II: `hpaPdb.ts` (HPA formula, tolerance, stabilization, PDB eviction) + Scaling & Disruption Lab with ConfigMap/Secret panel. _Requirements: 14 (2.6), 14.1, 14.4_
+- [x] 32. Lesson 2.7 Helm & GitOps Reconciliation: `gitops.ts` (mini template renderer, diff, sync policies) + GitOps Drift Simulator. _Requirements: 14 (2.7), 14.1, 14.4_
+- [x] 33. Lesson 2.8 Blue-Green & Canary Rollouts: `rollout.ts` (traffic split, seeded metrics, analysis, rollback) + Rollout Simulator (tool) with strategy comparison. _Requirements: 14 (2.8), 14.1, 14.3, 14.4_
+- [x] 34. Track 2 checkpoint: DevOps glossary complete, full Start from Zero path (16 lessons) validated, all content tests green.
   - _Requirements: 4.2, 5, 10, 14_
+  - Done: 8 lessons, 59 glossary terms. A content test also fails if any glossary term is not taught by some lesson.
 
 ## Phase 7: Extensibility, quality, and release
 
-- [ ] 35. Planned-track extensibility proof
+- [x] 35. Planned-track extensibility proof
   - `tests/fixtures/fixtureTrack.ts`: a fixture track rendered as `planned`, then as `available` with one lesson and one widget, through dashboard, track view, lesson player, Tools Hub, PRS, and search with no UI code changes.
   - _Requirements: 15.3, 15.4_
 
-- [ ] 36. Accessibility and responsive pass
+- [x] 36. Accessibility and responsive pass
   - axe tests on dashboard, track view, a lesson, and a tool page (zero serious/critical).
   - Manual checklist recorded in `docs/qa-checklist.md`: 320px, 375px, 768px, 1024px, 1440px widths; keyboard-only run of every widget; reduced motion; light and dark themes; touch-only interaction for ordering, pipeline, and git widgets.
   - _Requirements: 16.4, 16.5, 16.6, 17.3 to 17.7_
+  - Done: most of the checklist is automated in `scripts/e2e.mjs` (Playwright job in CI) against `scripts/serve-dist.mjs`, which applies the `vercel.json` rewrite and headers. The remaining manual items are listed in `docs/qa-checklist.md`.
 
-- [ ] 37. Performance pass
+- [x] 37. Performance pass
   - Confirm route, track, and widget code splitting; `check:bundle` under 200 KB gzipped initial JS; font subsetting/preload for Inter.
   - _Requirements: 1.7_
+  - Done: routes, track lessons and all 16 widgets are separate chunks. `assetsInlineLimit: 0` keeps fonts out of data: URLs (the CSP blocks them). A small Vite plugin preloads the Inter Latin file; other subsets load on demand through unicode-range.
 
-- [ ] 38. README and contributor docs
+- [x] 38. README and contributor docs
   - Setup, scripts, architecture summary, how to add a lesson, how to add a track (planned → available), how to add a widget, content rules summary, deploy to Vercel and Netlify.
   - _Requirements: 19.3_
 
-- [ ] 39. Final verification
+- [x] 39. Final verification
   - `npm run lint`, `typecheck`, `test`, `build`, `check:bundle` all pass. `vite preview` deep-link refresh check. Open a pull request with the results.
   - _Requirements: 1.5, 19.1, 19.2_
+  - Done: the deep-link refresh check runs in the Playwright job for every route instead of a manual `vite preview` check.

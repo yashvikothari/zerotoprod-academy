@@ -171,6 +171,13 @@ for (const width of WIDTHS) {
   await context.close();
 }
 
+console.log('\n== fonts ==');
+{
+  const html = await (await fetch(BASE + '/')).text();
+  if (!/rel="preload"[^>]+inter-latin-wght-normal-[\w-]+\.woff2/.test(html))
+    fail('index.html does not preload the Inter Latin font');
+}
+
 console.log('\n== keyboard ==');
 {
   const { context, page } = await openPage(1440);

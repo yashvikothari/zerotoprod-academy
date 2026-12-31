@@ -91,7 +91,9 @@ zerotoprod-academy/
 │  │  ├─ databases/{normalization,transactions,queryPlanner,mvccBloat,poolSim,rpoRto,bucket,cacheSim}.ts
 │  │  └─ devops/{linuxShell,gitGraph,dockerfile,pipeline,cluster,hpaPdb,gitops,rollout}.ts
 │  ├─ widgets/
-│  │  ├─ registry.ts              # WidgetId -> { meta, load: () => import(...) }
+│  │  ├─ catalog.ts               # WIDGETS: id -> { meta, schema, defaults, load: () => import(...) }
+│  │  ├─ registry.ts              # getWidget(); re-exports WIDGETS
+│  │  ├─ <track>/states.ts        # input schemas + defaults (type-only engine imports)
 │  │  ├─ common/                  # WidgetFrame, ModelLimits, SliderField, StepControls, charts
 │  │  ├─ databases/*.tsx
 │  │  └─ devops/*.tsx
@@ -315,7 +317,7 @@ Every widget's input state goes through `useWidgetState(widgetId, defaults)`. Th
 
 `WidgetFrame` gives every widget the same chrome: title, Reset, Copy inputs / Paste inputs (JSON, validated), a collapsible "Model limits" note (R13.4, R14.4), a results region with `aria-live="polite"` (R17), and for time-based sims, `StepControls` (Play/Pause, Step, Speed, Reset). Play is off by default when reduced motion is set (R17.5).
 
-Charts (`LineChart`, `AreaChart`, `BarChart`, `Timeline`, `Gauge`) are small SVG components with axis labels, a visually hidden summary sentence, and a "Show data table" toggle (R17.6). Series use distinct dash patterns and markers, not color alone.
+Charts (`LineChart` with optional area fill, threshold lines and event markers; `BarChart`; `StackedBar` for timelines; `Meter` as the gauge) are small SVG or CSS components with axis labels, a visually hidden summary sentence, and a "Show data table" toggle (R17.6). Series use distinct dash patterns and markers, not color alone.
 
 ### 5.3 Engine contract
 

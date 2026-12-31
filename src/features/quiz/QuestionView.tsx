@@ -69,7 +69,7 @@ export function QuestionView({
                   disabled={solved}
                   onChange={() => setAnswer({ type: 'single', value: o.id })}
                 />
-                <span>
+                <span className="min-w-0 break-words">
                   <Inline text={o.text} />
                 </span>
               </label>
@@ -104,7 +104,7 @@ export function QuestionView({
                       })
                     }
                   />
-                  <span>
+                  <span className="min-w-0 break-words">
                     <Inline text={o.text} />
                   </span>
                 </label>
@@ -180,7 +180,7 @@ export function QuestionView({
               className="flex gap-2 rounded-lg border-l-4 border-warning bg-surface-2 p-2 text-sm"
             >
               <Lightbulb size={16} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
-              <span>
+              <span className="min-w-0">
                 <strong>
                   Hint {i + 1} · {HINT_LABEL[i]}:
                 </strong>{' '}

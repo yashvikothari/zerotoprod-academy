@@ -76,6 +76,8 @@
     font-size: 1rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    /* Long identifiers such as autovacuum_vacuum_scale_factor must wrap instead of widening the page. */
+    overflow-wrap: break-word;
   }
   :focus-visible {
     outline: 2px solid var(--accent);
