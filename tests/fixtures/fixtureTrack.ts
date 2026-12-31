@@ -19,6 +19,8 @@ export const fixtureSummary: LessonSummary = {
   tags: ['slo', 'error budget'],
   prerequisites: [],
   questionCount: 3,
+  stage: 4,
+  symptoms: ['slo-timeout'],
 };
 
 const q = (id: string): Lesson['quickCheck'][number] => ({

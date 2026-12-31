@@ -13,6 +13,8 @@ const lesson = (id: string, tier: LessonSummary['tier'], questionCount = 2): Les
   tags: [],
   prerequisites: [],
   questionCount,
+  stage: 1,
+  symptoms: [],
 });
 
 const db: AvailableTrack = {
