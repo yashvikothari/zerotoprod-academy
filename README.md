@@ -5,7 +5,11 @@ An interactive, 100% client-side learning app that takes you from zero to produc
 - Static SPA: React 18, Vite, TypeScript (strict), Tailwind CSS v4, Zustand. No backend and no runtime network calls.
 - Progress is saved in `localStorage`, with JSON export and import on the **Me** page.
 - Every lesson has five parts: mental model, diagram, hands-on simulator, production trap, and a Quick Check with three-tier hints.
-- Sprint 1 ships Databases (8 lessons) and DevOps (8 lessons), 16 simulators, 7 standalone tools and about 120 glossary terms. Cloud Ops, DevSecOps, Cloud Security and SRE are planned outlines.
+- All six tracks are live: 30 lessons, 33 simulators (18 of them standalone tools in the Tools Hub) and 186 glossary terms.
+- Two ways to browse, switched on Home and the Roadmap: **Start from Zero** (a 6-stage ladder from Linux basics to solo incident command) or **6 Tracks** by domain. A "Where am I? Stage X of 6" bar and a Symptom Quick-Jump (Pod OOM, DB locks, 502/TLS, config reverted, cost leak, SLO timeouts, secret leak, bad deploy) sit on top.
+- Each lesson has a **Mental Model** view (why + diagram) and a **Practice Lab** view (simulator, trap, Quick Check).
+- Five **Production Mini-Labs** (A to E) at `/labs`, linked from Stages 5 and 6: incident drills with trap detection, three-tier hints and a first-principles takeaway.
+- A **Production Readiness Exam** at `/exam`: 18 scenarios, a six-axis skill radar, a readiness verdict and a study plan. Results are saved with your progress and included in export and import.
 
 Project rules live in [`.kiro/steering/project-rules.md`](.kiro/steering/project-rules.md). The spec is in [`.kiro/specs/zerotoprod-academy/`](.kiro/specs/zerotoprod-academy/).
 
@@ -41,7 +45,8 @@ src/
   diagrams/  FlowDiagram renderer plus custom diagrams registered by componentId
   domain/    XP, levels, streaks, readiness score, search, next lesson
   store/     Zustand store, persistence, migrations, import/export
-  features/  pages: dashboard, path, tracks, lesson, quiz, tools, glossary, bookmarks, me
+  content/labs/  mini-lab drill scenarios (data) run by sim/drills/engine.ts
+  features/  pages: dashboard, roadmap (path + stages), tracks, lesson, quiz, labs, exam, tools, glossary, bookmarks, me
   ui/        shared components
 tests/       Vitest suites (sim, domain, store, content, widgets, components, a11y, extensibility)
 scripts/     bundle budget, Vercel-like static server, Playwright checks
@@ -55,14 +60,14 @@ Three rules keep the layers apart:
 
 ## How to add a lesson
 
-1. Add a `LessonSummary` to `src/content/tracks/<track>/summaries.ts` and include it in the track's `lessonIndex` (in teaching order). Set `tier`, `minutes`, `prerequisites` (lesson refs such as `databases/acid-transactions`) and `questionCount`.
+1. Add a `LessonSummary` to `src/content/tracks/<track>/summaries.ts` and include it in the track's `lessonIndex` (in teaching order). Set `tier`, `minutes`, `prerequisites` (lesson refs such as `databases/acid-transactions`), `questionCount`, its `stage` (1 to 6; prerequisites must be in the same or an earlier stage) and the `symptoms` it helps diagnose.
 2. Create `src/content/tracks/<track>/lessons/<lesson-id>.ts` exporting a `Lesson` that spreads the summary and fills all five parts:
    - `mentalModel`: headline plus plain-English blocks. Link every new term with `[[term-id]]` or `[[term-id|shown text]]`.
    - `diagram`: a `flow` spec (nodes on a row/column grid, numbered edges and step text) or a `custom` diagram registered in `src/diagrams/Diagram.tsx`.
    - `widget`: the widget id, an intro and a few tasks.
    - `trap`: scenario, symptom, root cause, fix and prevention. Mark destructive commands with `destructive: true`.
-   - `quickCheck`: at least 3 questions (single, multi, order or numeric), each with exactly 3 hints: nudge, concept, near-answer.
-3. Add it to `src/content/tracks/<track>/lessons/index.ts` and to `START_FROM_ZERO` in `src/content/path.ts` after its prerequisites.
+   - `quickCheck`: 3 to 5 questions (single, multi, order or numeric), each with exactly 3 hints: nudge, concept, near-answer.
+3. Add it to `src/content/tracks/<track>/lessons/index.ts` and to `START_FROM_ZERO` in `src/content/path.ts`, inside its stage block and after its prerequisites. The content suite fails if the path ever goes back a stage.
 4. Add any new terms to `src/content/glossary/<track>.ts` (definition of two sentences or fewer) and list them in the lesson's `glossaryTerms`.
 5. Run `npm test`. The content suite fails on a missing part, wrong hint count, unknown term or widget, a prerequisite cycle, a path order problem, or any IP, domain or secret that breaks the synthetic-data rules.
 
@@ -73,15 +78,15 @@ Three rules keep the layers apart:
 3. Write the component in `src/widgets/<track>/<Name>.tsx` as a default export that takes `WidgetProps`. Wrap it in `WidgetFrame` (Reset, copy and paste inputs, Model limits, `aria-live` summary), read inputs with `useWidgetState`, and call `onInteract()` on every learner change.
 4. Register it in `src/widgets/catalog.ts`. Set `standaloneTool: true` to list it in the Tools Hub at `/tools/<id>`.
 
+## How to add a mini-lab
+
+1. Write a `DrillScenario` in `src/content/labs/<id>.ts`: situation, inspect/fix/trap actions (with `needs`/`sets` flags), goals, three hints and a takeaway question. Add it to `DRILLS` in `src/content/labs/index.ts`.
+2. Register it in `src/widgets/catalog.ts` with the `drill()` helper. Set `miniLab: true` and add a `LabSummary` to `src/content/labs/summaries.ts` to list it at `/labs` and on the stage ladder.
+3. Add its winning action list to `SOLUTIONS` in `tests/sim/drills.test.ts`.
+
 ## How to ship a planned track
 
-Cloud Ops, DevSecOps, Cloud Security and SRE are `PlannedTrack` objects in `src/content/tracks/<id>/index.ts` with an outline and a planned sprint. To ship one:
-
-1. Change the module to an `AvailableTrack` (`status: 'available'`, `lessonIndex`, `loadLessons`), as Databases and DevOps do.
-2. Add lessons, glossary terms (`src/content/glossary/index.ts`) and widgets as above.
-3. Replace `{ plannedTrack: '<id>' }` in `src/content/path.ts` with the lesson refs.
-
-No UI changes are needed. `tests/extensibility/available-track.test.tsx` proves it by switching SRE to available with fixture data and checking the dashboard, track view, lesson player, Tools Hub, readiness score and search.
+The `PlannedTrack` type stays for future tracks: a module with `status: 'planned'`, an outline and a planned sprint renders as a stub everywhere and is left out of the readiness score. To ship one, switch it to an `AvailableTrack` (`status: 'available'`, `lessonIndex`, `loadLessons`), add lessons, glossary terms and widgets as above, and replace `{ plannedTrack: '<id>' }` in `src/content/path.ts` with the lesson refs. No UI changes are needed: `tests/extensibility/` covers both directions.
 
 ## Content rules in short
 
