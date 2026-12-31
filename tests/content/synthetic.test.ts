@@ -54,6 +54,8 @@ describe('scanner self-test (negative fixtures)', () => {
   it('flags real-looking domains but allows reserved ones', () => {
     expect(scanText('see shop.realstore.com')).toHaveLength(1);
     expect(scanText('api.shopstack.example and ci.test and localhost')).toEqual([]);
+    expect(scanText('shop.realstore.app')).toHaveLength(1);
+    expect(scanText('spec.selector.app and pod.labels.app')).toEqual([]);
   });
 
   it('flags real secret formats', () => {

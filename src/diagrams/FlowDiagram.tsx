@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { ScrollArea } from '../ui/ScrollArea';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { DiagramSpec, FlowNode } from '../content/schema';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -89,7 +90,10 @@ export function FlowDiagram({ spec }: { spec: FlowSpec }) {
 
   return (
     <figure className="space-y-3">
-      <div className="overflow-x-auto rounded-xl border border-border bg-bg p-2">
+      <ScrollArea
+        label={`Diagram: ${spec.title}`}
+        className="rounded-xl border border-border bg-bg p-2"
+      >
         <svg
           viewBox={`0 0 ${width} ${height}`}
           width="100%"
@@ -209,7 +213,7 @@ export function FlowDiagram({ spec }: { spec: FlowSpec }) {
             </g>
           ))}
         </svg>
-      </div>
+      </ScrollArea>
       {steps.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <Button

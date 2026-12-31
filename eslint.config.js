@@ -6,7 +6,7 @@ import react from 'eslint-plugin-react';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'node_modules'] },
+  { ignores: ['dist', 'coverage', 'node_modules', 'e2e-artifacts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -21,7 +21,7 @@ export default tseslint.config(
       // Scrollable regions (code blocks) must be focusable for keyboard users.
       'jsx-a11y/no-noninteractive-tabindex': [
         'error',
-        { tags: [], roles: ['tabpanel', 'region'], allowExpressionValues: true },
+        { tags: [], roles: ['tabpanel', 'region', 'log'], allowExpressionValues: true },
       ],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
@@ -33,5 +33,10 @@ export default tseslint.config(
   {
     files: ['scripts/**/*.mjs', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // Playwright callbacks run inside the browser page.
+    files: ['scripts/e2e.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 );

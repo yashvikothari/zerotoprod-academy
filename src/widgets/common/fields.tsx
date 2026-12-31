@@ -150,3 +150,45 @@ export function Segmented<T extends string>({
     </fieldset>
   );
 }
+
+export function NumberField({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  unit,
+  onChange,
+  hint,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  unit?: string;
+  onChange: (v: number) => void;
+  hint?: string;
+}) {
+  return (
+    <Field label={unit ? `${label} (${unit})` : label} hint={hint}>
+      {(id) => (
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => {
+            const n = Number(e.target.value);
+            if (e.target.value !== '' && Number.isFinite(n))
+              onChange(Math.min(max, Math.max(min, n)));
+          }}
+          className="min-h-11 w-full rounded-lg border border-border-strong bg-bg px-3 font-mono"
+        />
+      )}
+    </Field>
+  );
+}

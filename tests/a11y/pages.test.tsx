@@ -36,16 +36,39 @@ describe('accessibility (axe)', () => {
     expect(await seriousViolations(container)).toEqual([]);
   });
 
-  it('lesson', async () => {
-    const { container } = renderApp('/tracks/databases/indexes-query-plans');
-    await screen.findByRole('heading', { level: 1, name: 'Indexes & Query Plans' });
-    await screen.findByRole('region', { name: 'Query Plan Analyzer' });
+  it.each([
+    [
+      'devops/linux-fundamentals',
+      'Linux Fundamentals: Processes, Ports, Permissions, systemd',
+      'Linux Sandbox',
+    ],
+    ['databases/indexes-query-plans', 'Indexes & Query Plans', 'Query Plan Analyzer'],
+    ['databases/replication-pitr', 'Replication, Failover & PITR Backups', 'RPO/RTO Calculator'],
+    ['devops/progressive-rollouts', 'Blue-Green & Canary Rollouts', 'Rollout Simulator'],
+  ])('lesson %s (one per tier)', async (ref, title, widget) => {
+    const { container } = renderApp(`/tracks/${ref}`);
+    await screen.findByRole('heading', { level: 1, name: title });
+    await screen.findByRole('region', { name: widget }, { timeout: 5000 });
     expect(await seriousViolations(container)).toEqual([]);
   });
 
   it('tool page', async () => {
     const { container } = renderApp('/tools/query-plan-analyzer');
     await screen.findByRole('region', { name: 'Query Plan Analyzer' });
+    expect(await seriousViolations(container)).toEqual([]);
+  });
+
+  it.each([
+    'pool-simulator',
+    'rpo-rto-calculator',
+    'cache-simulator',
+    'dockerfile-optimizer',
+    'pipeline-builder',
+    'rollout-simulator',
+  ])('tool page %s', async (id) => {
+    const { container } = renderApp(`/tools/${id}`);
+    await screen.findByRole('heading', { level: 1 });
+    await screen.findAllByRole('button', { name: /Model limits/ }, { timeout: 5000 });
     expect(await seriousViolations(container)).toEqual([]);
   });
 });
