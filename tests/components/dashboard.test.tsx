@@ -9,14 +9,19 @@ describe('dashboard', () => {
     renderApp('/');
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByText('Welcome to ZeroToProd Academy')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Indexes & Query Plans' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Linux Fundamentals: Processes, Ports, Permissions, systemd',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Step 1 of 16/)).toBeInTheDocument();
     expect(screen.getByText(/of 6 tracks live/)).toBeInTheDocument();
     expect(screen.getAllByText(/Coming in Sprint [23]/)).toHaveLength(4);
     expect(
       screen.getByRole('img', { name: /Production Readiness Score 0 out of 100/ }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: /Databases & Storage: 0 of 1 lessons complete, 0%/ }),
+      screen.getByRole('img', { name: /Databases & Storage: 0 of 8 lessons complete, 0%/ }),
     ).toBeInTheDocument();
   });
 

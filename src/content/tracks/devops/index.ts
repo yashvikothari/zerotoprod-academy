@@ -1,6 +1,6 @@
 import type { AvailableTrack } from '../../schema';
+import { devopsLessonIndex } from './summaries';
 
-/** DevOps lessons are added in Phase 6 (tasks 26 to 33). */
 export const devopsTrack: AvailableTrack = {
   id: 'devops',
   order: 2,
@@ -10,6 +10,6 @@ export const devopsTrack: AvailableTrack = {
     'Run Linux services, version and ship code safely, build lean containers, and deploy to Kubernetes with GitOps and progressive rollouts.',
   icon: 'rocket',
   status: 'available',
-  lessonIndex: [],
-  loadLessons: () => Promise.resolve([]),
+  lessonIndex: devopsLessonIndex,
+  loadLessons: () => import('./lessons').then((m) => m.devopsLessons),
 };

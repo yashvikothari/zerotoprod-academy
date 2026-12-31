@@ -67,6 +67,50 @@ describe('lesson player', () => {
   });
 });
 
+describe('lesson extras', () => {
+  beforeEach(resetStore);
+
+  it('lists missing prerequisites with links, without blocking the lesson', async () => {
+    renderApp('/tracks/databases/acid-transactions');
+    const note = await screen.findByRole('note');
+    expect(
+      within(note).getByRole('link', { name: 'Relational Modeling & Normalization' }),
+    ).toHaveAttribute('href', '/tracks/databases/relational-modeling');
+    expect(await screen.findByRole('region', { name: 'Transaction Timeline' })).toBeInTheDocument();
+  });
+
+  it('suggests a backup export after every fifth completed lesson', async () => {
+    const done = {
+      widgetUsed: true,
+      completedAt: '2026-01-01T00:00:00.000Z',
+      quiz: {},
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    useAppStore.setState({
+      lessons: {
+        'devops/linux-fundamentals': done,
+        'devops/git-workflows': done,
+        'databases/relational-modeling': done,
+        'databases/acid-transactions': done,
+      },
+    });
+    const s = useAppStore.getState();
+    s.recordWidgetUse(ref);
+    for (const id of [
+      'q1-seq-vs-index',
+      'q2-leftmost-prefix',
+      'q3-index-only',
+      'q4-plan-pipeline',
+      'q5-pages',
+    ]) {
+      useAppStore.getState().submitAnswer(ref, id, true);
+    }
+    renderApp('/tracks/databases/indexes-query-plans');
+    expect(await screen.findByText(/5 lessons done/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Export progress' })).toBeInTheDocument();
+  });
+});
+
 describe('tools hub', () => {
   beforeEach(resetStore);
 

@@ -7,25 +7,12 @@ import type {
   TrackId,
 } from './schema';
 import { lessonRef } from './schema';
-import { databasesTrack } from './tracks/databases';
-import { devopsTrack } from './tracks/devops';
-import { cloudOpsTrack } from './tracks/cloud-ops';
-import { devsecopsTrack } from './tracks/devsecops';
-import { cloudSecurityTrack } from './tracks/cloud-security';
-import { sreTrack } from './tracks/sre';
-import { databasesGlossary } from './glossary/databases';
-import { devopsGlossary } from './glossary/devops';
+import { TRACK_DEFINITIONS } from './tracks';
+import { GLOSSARY_TERMS } from './glossary';
 
-export const TRACKS: TrackDefinition[] = [
-  databasesTrack,
-  devopsTrack,
-  cloudOpsTrack,
-  devsecopsTrack,
-  cloudSecurityTrack,
-  sreTrack,
-].sort((a, b) => a.order - b.order);
+export const TRACKS: TrackDefinition[] = [...TRACK_DEFINITIONS].sort((a, b) => a.order - b.order);
 
-export const GLOSSARY: GlossaryTerm[] = [...databasesGlossary, ...devopsGlossary].sort((a, b) =>
+export const GLOSSARY: GlossaryTerm[] = [...GLOSSARY_TERMS].sort((a, b) =>
   a.term.localeCompare(b.term),
 );
 

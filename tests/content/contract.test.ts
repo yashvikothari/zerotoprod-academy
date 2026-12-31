@@ -13,6 +13,7 @@ import {
 } from '../../src/content/schema';
 import { termRefs } from '../../src/ui/inlineParser';
 import { WIDGETS } from '../../src/widgets/registry';
+import { CUSTOM_DIAGRAMS } from '../../src/diagrams/Diagram';
 
 async function allLessons(): Promise<Lesson[]> {
   const lists = await Promise.all(
@@ -155,6 +156,18 @@ describe('content contract', () => {
           expect(ids.has(t), `${l.id} links unknown term ${t}`).toBe(true);
       }
     }
+  });
+
+  it('custom diagrams are registered', async () => {
+    for (const l of await allLessons()) {
+      if (l.diagram.kind === 'custom')
+        expect(CUSTOM_DIAGRAMS[l.diagram.componentId], `${l.id} diagram`).toBeDefined();
+    }
+  });
+
+  it('every glossary term is taught by at least one lesson', async () => {
+    const taught = new Set((await allLessons()).flatMap((l) => l.glossaryTerms));
+    expect(GLOSSARY.filter((g) => !taught.has(g.id)).map((g) => g.id)).toEqual([]);
   });
 
   it('flow diagrams only connect nodes that exist', async () => {

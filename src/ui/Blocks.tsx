@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { ScrollArea } from './ScrollArea';
 import type { Block } from '../content/schema';
 import { CodeBlock } from './CodeBlock';
 import { Inline } from './Inline';
@@ -71,7 +72,10 @@ function BlockView({ block }: { block: Block }) {
     }
     case 'table':
       return (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <ScrollArea
+          label={`Table: ${block.headers.join(', ')}`}
+          className="rounded-lg border border-border"
+        >
           <table className="w-full text-left text-sm">
             <thead className="bg-surface-2">
               <tr>
@@ -94,7 +98,7 @@ function BlockView({ block }: { block: Block }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       );
   }
 }

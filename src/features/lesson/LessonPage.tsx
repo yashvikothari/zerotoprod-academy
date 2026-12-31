@@ -24,13 +24,14 @@ import { useAppStore } from '../../store';
 import { Badge } from '../../ui/Badge';
 import { Blocks } from '../../ui/Blocks';
 import { BookmarkButton } from '../../ui/BookmarkButton';
-import { ButtonLink } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { PageSkeleton } from '../../ui/Skeleton';
 import { cn } from '../../ui/cn';
 import { Diagram } from '../../diagrams/Diagram';
 import { QuickCheck } from '../quiz/QuickCheck';
 import NotFoundPage from '../shared/NotFoundPage';
 import { WidgetHost } from '../shared/WidgetHost';
+import { exportProgress } from '../me/exportProgress';
 import { useProgressMap } from '../shared/useProgress';
 
 export const LESSON_SECTIONS = [
@@ -65,6 +66,8 @@ function LessonView({ track, lesson }: { track: AvailableTrack; lesson: Lesson }
   const completeLessonIfEligible = useAppStore((s) => s.completeLessonIfEligible);
   const setLastVisited = useAppStore((s) => s.setLastVisited);
   const [justCompleted, setJustCompleted] = useState(false);
+  const completedCount = Object.values(progress).filter((x) => x?.completedAt).length;
+  const showBackupReminder = justCompleted && completedCount > 0 && completedCount % 5 === 0;
   const [current, setCurrent] = useState<string>('why');
 
   const questionIds = useMemo(() => lesson.quickCheck.map((q) => q.id), [lesson]);
@@ -297,6 +300,17 @@ function LessonView({ track, lesson }: { track: AvailableTrack; lesson: Lesson }
                     ? `Lesson complete! +${LESSON_COMPLETE_XP[lesson.tier]} XP`
                     : 'Lesson complete.'}
                 </p>
+              )}
+              {showBackupReminder && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-accent p-2 text-sm">
+                  <span className="flex-1">
+                    {completedCount} lessons done. Your progress only lives in this browser, so this
+                    is a good moment to save a backup.
+                  </span>
+                  <Button size="sm" onClick={exportProgress}>
+                    Export progress
+                  </Button>
+                </div>
               )}
             </div>
           </section>

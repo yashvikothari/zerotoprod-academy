@@ -35,6 +35,14 @@ const IP_RE = /(?<![\w.:@-])(\d{1,3}(?:\.\d{1,3}){3})(?![\w.]*\d)(?:\/\d{1,2})?/
 const DOMAIN_RE = /\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|dev|co|ai|app|cloud|info|biz|us|uk|de)\b/gi;
 const ALLOWED_DOMAINS = new Set<string>([]);
 
+/**
+ * Context rule: Kubernetes field paths such as spec.selector.app or pod.labels.app end in the
+ * label key "app", which looks like the .app TLD. They are field names, not hostnames.
+ */
+function isKubernetesFieldPath(match: string): boolean {
+  return /^(spec|metadata)\./.test(match) || /\.(labels|selector|matchLabels)\.[a-z]+$/.test(match);
+}
+
 const SECRET_PATTERNS: [string, RegExp][] = [
   ['AWS access key id', /\bAKIA[0-9A-Z]{16}\b/],
   ['GitHub token', /\bgh[pousr]_[A-Za-z0-9]{30,}\b/],
@@ -59,6 +67,7 @@ export function scanText(text: string): Finding[] {
     if (!isAllowedIp(ip)) findings.push({ rule: 'ip-outside-allowed-ranges', match: m[0] });
   }
   for (const m of text.matchAll(DOMAIN_RE)) {
+    if (isKubernetesFieldPath(m[0])) continue;
     if (!ALLOWED_DOMAINS.has(m[0].toLowerCase()))
       findings.push({ rule: 'real-looking-domain', match: m[0] });
   }

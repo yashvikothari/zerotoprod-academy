@@ -4,14 +4,9 @@ import { Download, RotateCcw, Upload } from 'lucide-react';
 import { GLOSSARY, allAvailableLessonRefs } from '../../content/registry';
 import { levelForXp } from '../../domain/levels';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import { pickPersisted, useAppStore } from '../../store';
-import {
-  buildExport,
-  downloadJson,
-  exportFileName,
-  parseImport,
-  type ImportSummary,
-} from '../../store/importExport';
+import { useAppStore } from '../../store';
+import { exportProgress } from './exportProgress';
+import { parseImport, type ImportSummary } from '../../store/importExport';
 import type { PersistedState } from '../../store/persistSchema';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
@@ -27,10 +22,6 @@ function knownIds() {
     termIds: new Set(GLOSSARY.map((t) => t.id)),
     toolIds: new Set(WIDGETS.map((w) => w.id)),
   };
-}
-
-export function exportProgress() {
-  downloadJson(exportFileName(), buildExport(pickPersisted(useAppStore.getState())));
 }
 
 export default function MePage() {
