@@ -8,6 +8,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: false,
+    // Never inline assets as data: URLs. The CSP (font-src 'self', img-src 'self' data:) would block inlined fonts.
+    assetsInlineLimit: 0,
   },
   test: {
     environment: 'jsdom',

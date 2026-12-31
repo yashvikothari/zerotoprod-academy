@@ -70,10 +70,11 @@ mkdirSync('e2e-artifacts', { recursive: true });
 
 const browser = await chromium.launch();
 
-async function openPage(width) {
+async function openPage(width, options = {}) {
   const context = await browser.newContext({
     viewport: { width, height: 900 },
     deviceScaleFactor: 1,
+    ...options,
   });
   const page = await context.newPage();
   const errors = [];
@@ -119,7 +120,42 @@ for (const width of WIDTHS) {
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
-    if (overflow > 1) fail(`${width}px ${route}: page scrolls horizontally by ${overflow}px`);
+    if (overflow > 1) {
+      const culprits = await page.evaluate(() => {
+        const vw = window.innerWidth;
+        const out = [];
+        for (const el of document.querySelectorAll('body *')) {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.right <= vw + 1) continue;
+          // Skip content inside an element that scrolls or clips horizontally on its own.
+          let p = el.parentElement;
+          let contained = false;
+          while (p) {
+            const ox = getComputedStyle(p).overflowX;
+            if (
+              (ox === 'auto' || ox === 'scroll' || ox === 'hidden') &&
+              p.getBoundingClientRect().right <= vw + 1
+            ) {
+              contained = true;
+              break;
+            }
+            p = p.parentElement;
+          }
+          if (contained) continue;
+          // Report the deepest offenders only.
+          if ([...el.children].some((c) => c.getBoundingClientRect().right > vw + 1)) continue;
+          const cls = typeof el.className === 'string' ? el.className.slice(0, 80) : '';
+          out.push(
+            `<${el.tagName.toLowerCase()} class="${cls}"> right=${Math.round(r.right)} "${(el.textContent ?? '').trim().slice(0, 40)}"`,
+          );
+          if (out.length >= 4) break;
+        }
+        return out;
+      });
+      fail(
+        `${width}px ${route}: page scrolls horizontally by ${overflow}px. Widest: ${culprits.join(' || ')}`,
+      );
+    }
     const bottomNav = await page.getByRole('navigation', { name: 'Primary' }).isVisible();
     const sidebar = await page.getByRole('navigation', { name: 'Main' }).isVisible();
     if (width < 1024 && (!bottomNav || sidebar))
@@ -158,7 +194,8 @@ console.log('\n== keyboard ==');
 console.log('\n== axe (with colour contrast) ==');
 for (const theme of ['dark', 'light']) {
   for (const width of [375, 1440]) {
-    const { context, page } = await openPage(width);
+    // bypassCSP only lets the harness inject axe. The route checks above ran under the real CSP.
+    const { context, page } = await openPage(width, { bypassCSP: true });
     for (const route of AXE_ROUTES) {
       await page.goto(BASE + route);
       await settle(page);
