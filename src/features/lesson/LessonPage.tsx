@@ -31,15 +31,21 @@ import { Diagram } from '../../diagrams/Diagram';
 import { QuickCheck } from '../quiz/QuickCheck';
 import NotFoundPage from '../shared/NotFoundPage';
 import { WidgetHost } from '../shared/WidgetHost';
+import { WhereAmI } from '../stages/WhereAmI';
 import { exportProgress } from '../me/exportProgress';
 import { useProgressMap } from '../shared/useProgress';
 
 export const LESSON_SECTIONS = [
-  { id: 'why', label: 'Why it exists' },
-  { id: 'diagram', label: 'Diagram' },
-  { id: 'lab', label: 'Hands-on' },
-  { id: 'trap', label: 'Production trap' },
-  { id: 'check', label: 'Quick Check' },
+  { id: 'why', label: 'Why it exists', view: 'mental' },
+  { id: 'diagram', label: 'Diagram', view: 'mental' },
+  { id: 'lab', label: 'Hands-on', view: 'lab' },
+  { id: 'trap', label: 'Production trap', view: 'lab' },
+  { id: 'check', label: 'Quick Check', view: 'lab' },
+] as const;
+
+const VIEWS = [
+  { id: 'mental', label: 'Mental Model', hint: 'Why it exists and the diagram' },
+  { id: 'lab', label: 'Practice Lab', hint: 'Simulator, production trap and Quick Check' },
 ] as const;
 
 export default function LessonPage() {
@@ -68,7 +74,10 @@ function LessonView({ track, lesson }: { track: AvailableTrack; lesson: Lesson }
   const [justCompleted, setJustCompleted] = useState(false);
   const completedCount = Object.values(progress).filter((x) => x?.completedAt).length;
   const showBackupReminder = justCompleted && completedCount > 0 && completedCount % 5 === 0;
-  const [current, setCurrent] = useState<string>('why');
+  const view = useAppStore((s) => s.settings.lessonView);
+  const setLessonView = useAppStore((s) => s.setLessonView);
+  const sections = LESSON_SECTIONS.filter((s) => s.view === view);
+  const [current, setCurrent] = useState<string>(sections[0]?.id ?? 'why');
 
   const questionIds = useMemo(() => lesson.quickCheck.map((q) => q.id), [lesson]);
   const answeredCorrect = questionIds.filter((id) => p?.quiz[id]?.correct).length;
@@ -81,8 +90,13 @@ function LessonView({ track, lesson }: { track: AvailableTrack; lesson: Lesson }
 
   useEffect(() => {
     const id = location.hash.slice(1);
-    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' });
-  }, [location.hash]);
+    const target = LESSON_SECTIONS.find((s) => s.id === id);
+    if (target && target.view !== view) {
+      setLessonView(target.view);
+      return;
+    }
+    if (id) document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
+  }, [location.hash, view, setLessonView]);
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
@@ -100,17 +114,21 @@ function LessonView({ track, lesson }: { track: AvailableTrack; lesson: Lesson }
       if (el) obs.observe(el);
     }
     return () => obs.disconnect();
-  }, []);
+  }, [view]);
 
   const missingPrereqs = lesson.prerequisites.filter((r) => !progress[r]?.completedAt);
   const idx = track.lessonIndex.findIndex((l) => l.id === lesson.id);
   const prev = idx > 0 ? track.lessonIndex[idx - 1] : undefined;
   const next = idx >= 0 ? track.lessonIndex[idx + 1] : undefined;
   const currentIndex = LESSON_SECTIONS.findIndex((s) => s.id === current);
+  const switchView = (v: (typeof VIEWS)[number]['id']) => {
+    setLessonView(v);
+    window.scrollTo?.({ top: 0 });
+  };
 
   const sectionNav = (
     <ul className="flex gap-1 lg:flex-col">
-      {LESSON_SECTIONS.map((s, i) => (
+      {LESSON_SECTIONS.map((s, i) => s.view !== view ? null : (
         <li key={s.id} className="shrink-0">
           <a
             href={`#${s.id}`}
@@ -190,6 +208,28 @@ function LessonView({ track, lesson }: { track: AvailableTrack; lesson: Lesson }
           </div>
         )}
 
+        <div className="mb-4">
+          <WhereAmI stage={lesson.stage} label="This lesson sits in" />
+        </div>
+
+        <div role="group" aria-label="Lesson view" className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={view === v.id}
+              onClick={() => switchView(v.id)}
+              className={cn(
+                'min-h-11 rounded-lg px-3 py-1 text-left text-sm',
+                view === v.id ? 'bg-accent text-on-accent' : 'text-muted hover:bg-surface-2 hover:text-text',
+              )}
+            >
+              <span className="block font-semibold">{v.label}</span>
+              <span className="hidden text-xs sm:block">{v.hint}</span>
+            </button>
+          ))}
+        </div>
+
         <nav
           aria-label="Lesson sections"
           className="sticky top-14 z-10 -mx-4 mb-4 overflow-x-auto border-b border-border bg-bg/95 px-4 py-1 backdrop-blur xl:hidden"
@@ -201,6 +241,8 @@ function LessonView({ track, lesson }: { track: AvailableTrack; lesson: Lesson }
         </p>
 
         <div className="space-y-10">
+          {view === 'mental' && (
+          <>
           <section id="why" aria-labelledby="h-why" className="scroll-mt-28">
             <h2 id="h-why" className="mb-1 text-xl font-semibold">
               1. Why it exists
@@ -215,6 +257,19 @@ function LessonView({ track, lesson }: { track: AvailableTrack; lesson: Lesson }
             </h2>
             <Diagram spec={lesson.diagram} />
           </section>
+
+          <div className="rounded-xl border border-accent bg-surface p-4">
+            <p className="font-semibold">Got the model? Now break it on purpose.</p>
+            <p className="mt-1 text-sm text-muted">The Practice Lab has the simulator, the production trap and the Quick Check.</p>
+            <Button className="mt-3" variant="primary" onClick={() => switchView('lab')}>
+              Continue to Practice Lab <ArrowRight size={18} aria-hidden="true" />
+            </Button>
+          </div>
+          </>
+          )}
+
+          {view === 'lab' && (
+          <>
 
           <section id="lab" aria-labelledby="h-lab" className="scroll-mt-28">
             <h2 id="h-lab" className="mb-3 text-xl font-semibold">
@@ -265,6 +320,8 @@ function LessonView({ track, lesson }: { track: AvailableTrack; lesson: Lesson }
             </h2>
             <QuickCheck lessonRef={ref} questions={lesson.quickCheck} />
           </section>
+          </>
+          )}
 
           <section
             aria-labelledby="h-complete"

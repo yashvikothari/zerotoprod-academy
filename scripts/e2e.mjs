@@ -22,7 +22,23 @@ const LESSONS = [
   'devops/k8s-config-scaling',
   'devops/helm-gitops',
   'devops/progressive-rollouts',
+  'cloud-ops/request-path',
+  'cloud-ops/vpc-cidr',
+  'cloud-ops/traefik-ansible',
+  'cloud-ops/finops-cost-leaks',
+  'devsecops/shift-left-gates',
+  'devsecops/container-supply-chain',
+  'devsecops/secrets-bash-ops',
+  'cloud-security/ssh-firewall-trust',
+  'cloud-security/iam-least-privilege',
+  'cloud-security/detection-log-triage',
+  'sre/golden-signals-slos',
+  'sre/cardinality-retention',
+  'sre/incident-postmortems',
+  'sre/incident-command',
 ];
+// Lessons added with the stage ladder: also checked in the Mental Model view (diagrams).
+const NEW_LESSONS = LESSONS.slice(16);
 const TOOLS = [
   'query-plan-analyzer',
   'pool-simulator',
@@ -31,6 +47,24 @@ const TOOLS = [
   'dockerfile-optimizer',
   'pipeline-builder',
   'rollout-simulator',
+  'cidr-calculator',
+  'packet-path-builder',
+  'finops-hunter',
+  'security-gatekeeper',
+  'config-fixer',
+  'iam-trimmer',
+  'threat-model-mapper',
+  'log-triage-drill',
+  'slo-calculator',
+  'cardinality-simulator',
+  'postmortem-builder',
+];
+const LABS = [
+  'lab-a-lock-storm',
+  'lab-b-oom-pvc',
+  'lab-c-redis-boundary',
+  'lab-d-backup-secrets',
+  'lab-e-control-plane',
 ];
 const ROUTES = [
   '/',
@@ -39,9 +73,13 @@ const ROUTES = [
   '/tracks/databases',
   '/tracks/devops',
   '/tracks/sre',
-  ...LESSONS.map((l) => `/tracks/${l}`),
+  ...NEW_LESSONS.map((l) => `/tracks/${l}#why`),
+  ...LESSONS.map((l) => `/tracks/${l}#lab`),
   '/tools',
   ...TOOLS.map((t) => `/tools/${t}`),
+  '/labs',
+  ...LABS.map((l) => `/labs/${l}`),
+  '/exam',
   '/glossary',
   '/glossary/wal',
   '/bookmarks',
@@ -50,6 +88,13 @@ const ROUTES = [
 ];
 const AXE_ROUTES = [
   '/',
+  '/path',
+  '/labs/lab-e-control-plane',
+  '/exam',
+  '/tracks/sre/golden-signals-slos#why',
+  '/tracks/cloud-ops/vpc-cidr#lab',
+  '/tools/slo-calculator',
+  '/tools/threat-model-mapper',
   '/tracks/databases',
   '/tracks/devops/linux-fundamentals',
   '/tracks/databases/mvcc-vacuum-bloat',
@@ -96,7 +141,8 @@ async function settle(page) {
   // Lazy widgets: wait until any "Model limits" control has rendered.
   if (
     (await page.locator('#lab, [aria-label="Query Plan Analyzer"]').count()) > 0 ||
-    page.url().includes('/tools/')
+    page.url().includes('/tools/') ||
+    page.url().includes('/labs/lab-')
   ) {
     await page
       .getByRole('button', { name: /Model limits/ })
@@ -164,7 +210,7 @@ for (const width of WIDTHS) {
       fail(`${width}px ${route}: expected sidebar only`);
     for (const e of errors) fail(`${width}px ${route}: ${e}`);
     if (width === 320 || width === 1440) {
-      const name = `${width}${route.replace(/\//g, '_') || '_home'}.png`;
+      const name = `${width}${route.replace(/[/#]/g, '_') || '_home'}.png`;
       await page.screenshot({ path: `e2e-artifacts/${name}`, fullPage: false });
     }
   }
@@ -240,7 +286,7 @@ console.log('\n== reduced motion ==');
     reducedMotion: 'reduce',
   });
   const page = await context.newPage();
-  await page.goto(BASE + '/tracks/databases/mvcc-vacuum-bloat');
+  await page.goto(BASE + '/tracks/databases/mvcc-vacuum-bloat#lab');
   await settle(page);
   if ((await page.getByRole('button', { name: 'Play', exact: true }).count()) > 0)
     fail('Play button shown although reduced motion is requested');

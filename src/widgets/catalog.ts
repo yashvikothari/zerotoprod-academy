@@ -5,6 +5,26 @@ import {
 } from './databases/queryPlanAnalyzer.state';
 import * as db from './databases/states';
 import * as ops from './devops/states';
+import * as cops from './cloudops/states';
+import * as dso from './devsecops/states';
+import * as csec from './cloudsec/states';
+import * as sre from './sre/states';
+import { DEFAULT_DRILL_STATE, drillStateSchema } from './drills/state';
+import type { LessonRef, TrackId } from '../content/schema';
+
+function drill(id: string, trackId: TrackId, title: string, description: string, lessonRef: LessonRef): WidgetMeta {
+  return {
+    id,
+    trackId,
+    title,
+    description,
+    lessonRef,
+    standaloneTool: false,
+    stateSchema: drillStateSchema,
+    defaultState: DEFAULT_DRILL_STATE,
+    load: () => import('./drills/DrillLab').then((m) => ({ default: m.drillComponent(id) })),
+  };
+}
 
 /**
  * Every interactive widget, by id. Components are lazy-loaded so each widget is its own chunk.
@@ -203,4 +223,131 @@ export const WIDGETS: WidgetMeta[] = [
     defaultState: ops.DEFAULT_ROLLOUT_STATE,
     load: () => import('./devops/RolloutSimulator'),
   },
+  {
+    id: 'cidr-calculator',
+    trackId: 'cloud-ops',
+    title: 'CIDR Subnet Splitter & Calculator',
+    description: 'Split 10.60.0.0/21 into subnets, check overlaps, and plan public, private and data tiers.',
+    lessonRef: 'cloud-ops/vpc-cidr',
+    standaloneTool: true,
+    stateSchema: cops.cidrStateSchema,
+    defaultState: cops.DEFAULT_CIDR_STATE,
+    load: () => import('./cloudops/CidrCalculator'),
+  },
+  {
+    id: 'packet-path-builder',
+    trackId: 'cloud-ops',
+    title: 'Interactive Packet-Path Builder',
+    description: 'Order the hops from DNS to the pod and out through NAT, break one, and see exactly where checkout fails.',
+    lessonRef: 'cloud-ops/request-path',
+    standaloneTool: true,
+    stateSchema: cops.packetStateSchema,
+    defaultState: cops.DEFAULT_PACKET_STATE,
+    load: () => import('./cloudops/PacketPathBuilder'),
+  },
+  {
+    id: 'finops-hunter',
+    trackId: 'cloud-ops',
+    title: 'FinOps Cost-Leak Hunter',
+    description: 'Find idle volumes, NAT and CDN egress leaks in a monthly bill without deleting anything you need.',
+    lessonRef: 'cloud-ops/finops-cost-leaks',
+    standaloneTool: true,
+    stateSchema: cops.finopsStateSchema,
+    defaultState: cops.DEFAULT_FINOPS_STATE,
+    load: () => import('./cloudops/FinopsHunter'),
+  },
+  {
+    id: 'security-gatekeeper',
+    trackId: 'devsecops',
+    title: 'Pipeline Security Gatekeeper',
+    description: 'Switch CI/CD security gates on and off and watch which simulated attacks are blocked or slip through.',
+    lessonRef: 'devsecops/shift-left-gates',
+    standaloneTool: true,
+    stateSchema: dso.gatekeeperStateSchema,
+    defaultState: dso.DEFAULT_GATEKEEPER_STATE,
+    load: () => import('./devsecops/SecurityGatekeeper'),
+  },
+  {
+    id: 'config-fixer',
+    trackId: 'devsecops',
+    title: 'Vulnerable Dockerfile & Helm Values Fixer',
+    description: 'Fix a root, privileged, unpinned container with a plaintext password until every check passes.',
+    lessonRef: 'devsecops/container-supply-chain',
+    standaloneTool: true,
+    stateSchema: dso.fixerStateSchema,
+    defaultState: dso.DEFAULT_FIXER_STATE,
+    load: () => import('./devsecops/ConfigFixer'),
+  },
+  {
+    id: 'iam-trimmer',
+    trackId: 'cloud-security',
+    title: 'IAM Policy Least-Privilege Trimmer',
+    description: 'Cut a wildcard policy down to exactly what 90 days of logs show the service uses, without breaking it.',
+    lessonRef: 'cloud-security/iam-least-privilege',
+    standaloneTool: true,
+    stateSchema: csec.iamStateSchema,
+    defaultState: csec.DEFAULT_IAM_STATE,
+    load: () => import('./cloudsec/IamTrimmer'),
+  },
+  {
+    id: 'threat-model-mapper',
+    trackId: 'cloud-security',
+    title: 'Threat-Model Flow Mapper',
+    description: 'Mark which ShopStack data flows cross trust boundaries and choose the control for each entry point.',
+    lessonRef: 'cloud-security/ssh-firewall-trust',
+    standaloneTool: true,
+    stateSchema: csec.threatStateSchema,
+    defaultState: csec.DEFAULT_THREAT_STATE,
+    load: () => import('./cloudsec/ThreatModelMapper'),
+  },
+  {
+    id: 'log-triage-drill',
+    trackId: 'cloud-security',
+    title: 'Security Log Triage Drill',
+    description: 'Classify audit events at 2 AM, spot the attack chain, and pick the right first containment step.',
+    lessonRef: 'cloud-security/detection-log-triage',
+    standaloneTool: true,
+    stateSchema: csec.triageStateSchema,
+    defaultState: csec.DEFAULT_TRIAGE_STATE,
+    load: () => import('./cloudsec/LogTriageDrill'),
+  },
+  {
+    id: 'slo-calculator',
+    trackId: 'sre',
+    title: 'Live SLO / Error Budget & Burn-Rate Calculator',
+    description: 'Turn an SLO into an error budget, compute burn rates, and see which multi-window alerts fire.',
+    lessonRef: 'sre/golden-signals-slos',
+    standaloneTool: true,
+    stateSchema: sre.sloStateSchema,
+    defaultState: sre.DEFAULT_SLO_STATE,
+    load: () => import('./sre/SloCalculator'),
+  },
+  {
+    id: 'cardinality-simulator',
+    trackId: 'sre',
+    title: 'Cardinality & TSDB Retention Cost Simulator',
+    description: 'Add labels to a metric and watch series, storage and retention explode, or not.',
+    lessonRef: 'sre/cardinality-retention',
+    standaloneTool: true,
+    stateSchema: sre.cardinalityStateSchema,
+    defaultState: sre.DEFAULT_CARDINALITY_STATE,
+    load: () => import('./sre/CardinalitySimulator'),
+  },
+  {
+    id: 'postmortem-builder',
+    trackId: 'sre',
+    title: 'Interactive Blameless Postmortem Builder',
+    description: 'Rewrite blame, pick real contributing factors, and assign action items with owners and dates.',
+    lessonRef: 'sre/incident-postmortems',
+    standaloneTool: true,
+    stateSchema: sre.postmortemStateSchema,
+    defaultState: sre.DEFAULT_POSTMORTEM_STATE,
+    load: () => import('./sre/PostmortemBuilder'),
+  },
+  drill('drill-traefik-drift', 'cloud-ops', 'The Route That Keeps Coming Back Wrong', 'Fix a Traefik route that Ansible reverts every night, at the source.', 'cloud-ops/traefik-ansible'),
+  drill('lab-a-lock-storm', 'databases', 'The 2 AM Lock Queue & Connection Storm', 'Find and release a Postgres lock blocker without restarting a single-node primary.', 'databases/connection-pooling'),
+  drill('lab-b-oom-pvc', 'devops', 'OOMKill Cascade & Stuck StatefulSet PVC', 'Separate OOM kills from throttling and free a stuck ReadWriteOnce volume safely.', 'devops/k8s-config-scaling'),
+  drill('lab-c-redis-boundary', 'databases', 'Redis, Auth & Event Boundary: Infra or App?', 'Split cache from durable sessions and queues, and decide who owns each bug.', 'databases/redis-caching'),
+  drill('lab-d-backup-secrets', 'devsecops', 'Broken Backup Cron & Plaintext Secret Leak', 'Make a backup script fail loudly, rotate a leaked secret and split a shared admin role.', 'devsecops/secrets-bash-ops'),
+  drill('lab-e-control-plane', 'sre', 'Control Plane Down at 3 AM: Rollback, Rebuild, or Hold?', 'Run a solo incident: mitigate first, hold the risky change, rebuild GitOps in order.', 'sre/incident-command'),
 ];

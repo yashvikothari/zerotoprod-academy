@@ -73,7 +73,7 @@ describe('app store', () => {
   it('persists to localStorage under one versioned key', () => {
     useAppStore.getState().toggleBookmark('tool', 'query-plan-analyzer');
     const raw = JSON.parse(window.localStorage.getItem('ztp-academy') ?? '{}');
-    expect(raw.version).toBe(1);
+    expect(raw.version).toBe(2);
     expect(raw.state.bookmarks[0].id).toBe('query-plan-analyzer');
     expect(raw.state.awardXp).toBeUndefined();
   });

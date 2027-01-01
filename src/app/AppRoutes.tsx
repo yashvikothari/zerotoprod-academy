@@ -13,6 +13,9 @@ const GlossaryPage = lazy(() => import('../features/glossary/GlossaryPage'));
 const TermPage = lazy(() => import('../features/glossary/TermPage'));
 const BookmarksPage = lazy(() => import('../features/bookmarks/BookmarksPage'));
 const MePage = lazy(() => import('../features/me/MePage'));
+const LabsPage = lazy(() => import('../features/labs/LabsPage'));
+const LabPage = lazy(() => import('../features/labs/LabPage'));
+const ExamPage = lazy(() => import('../features/exam/ExamPage'));
 const NotFoundPage = lazy(() => import('../features/shared/NotFoundPage'));
 
 export function AppRoutes() {
@@ -24,6 +27,9 @@ export function AppRoutes() {
         <Route path="tracks" element={<TracksPage />} />
         <Route path="tracks/:trackId" element={<TrackPage />} />
         <Route path="tracks/:trackId/:lessonId" element={<LessonPage />} />
+        <Route path="labs" element={<LabsPage />} />
+        <Route path="labs/:labId" element={<LabPage />} />
+        <Route path="exam" element={<ExamPage />} />
         <Route path="tools" element={<ToolsPage />} />
         <Route path="tools/:toolId" element={<ToolPage />} />
         <Route path="glossary" element={<GlossaryPage />} />

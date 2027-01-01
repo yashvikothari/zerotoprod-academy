@@ -9,25 +9,44 @@ const ref = 'databases/indexes-query-plans';
 describe('lesson player', () => {
   beforeEach(resetStore);
 
-  it('renders the five sections in order', async () => {
+  it('renders the five sections in order across the Mental Model and Practice Lab views', async () => {
+    const user = userEvent.setup();
     renderApp(`/tracks/databases/indexes-query-plans`);
     await screen.findByRole('heading', { level: 1, name: 'Indexes & Query Plans' });
-    const h2 = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent ?? '');
-    const idx = [
-      '1. Why it exists',
-      '2. How PostgreSQL',
-      '3. Hands-on',
-      '4. Production trap',
-      '5. Quick Check',
-    ].map((t) => h2.findIndex((x) => x.startsWith(t)));
+    const h2 = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent ?? '');
+    const mental = h2();
+    expect(mental.findIndex((x) => x.startsWith('1. Why it exists'))).toBeGreaterThanOrEqual(0);
+    expect(mental.findIndex((x) => x.startsWith('2. How PostgreSQL'))).toBeGreaterThan(
+      mental.findIndex((x) => x.startsWith('1. Why it exists')),
+    );
+    expect(mental.some((x) => x.startsWith('5. Quick Check'))).toBe(false);
+    expect(screen.getByText('Stage 4 of 6: Parallel Telemetry & Data')).toBeInTheDocument();
+
+    await user.click(
+      within(screen.getByRole('group', { name: 'Lesson view' })).getByRole('button', {
+        name: /Practice Lab/,
+      }),
+    );
+    expect(useAppStore.getState().settings.lessonView).toBe('lab');
+    const lab = h2();
+    const idx = ['3. Hands-on', '4. Production trap', '5. Quick Check'].map((t) =>
+      lab.findIndex((x) => x.startsWith(t)),
+    );
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+    expect(lab.some((x) => x.startsWith('1. Why it exists'))).toBe(false);
     expect(screen.getByRole('navigation', { name: 'Lesson sections' })).toBeInTheDocument();
+  });
+
+  it('opens the Practice Lab when a link targets one of its sections', async () => {
+    renderApp(`/tracks/databases/indexes-query-plans#check`);
+    expect(await screen.findByRole('heading', { level: 2, name: '5. Quick Check' })).toBeInTheDocument();
+    expect(useAppStore.getState().settings.lessonView).toBe('lab');
   });
 
   it('records widget use when the learner interacts with the analyzer', async () => {
     const user = userEvent.setup();
-    renderApp(`/tracks/databases/indexes-query-plans`);
+    renderApp(`/tracks/databases/indexes-query-plans#lab`);
     const widget = await screen.findByRole('region', { name: 'Query Plan Analyzer' });
     expect(useAppStore.getState().lessons[ref]?.widgetUsed ?? false).toBe(false);
     await user.click(within(widget).getByRole('button', { name: 'Admin status filter' }));
@@ -71,7 +90,7 @@ describe('lesson extras', () => {
   beforeEach(resetStore);
 
   it('lists missing prerequisites with links, without blocking the lesson', async () => {
-    renderApp('/tracks/databases/acid-transactions');
+    renderApp('/tracks/databases/acid-transactions#lab');
     const note = await screen.findByRole('note');
     expect(
       within(note).getByRole('link', { name: 'Relational Modeling & Normalization' }),

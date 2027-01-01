@@ -18,6 +18,9 @@ import { ProgressRing } from '../../ui/ProgressRing';
 import { trackColor } from '../../ui/icons';
 import { TrackCard } from '../shared/TrackCard';
 import { useProgressMap, usePrs } from '../shared/useProgress';
+import { NavModeSwitch } from '../stages/NavModeSwitch';
+import { WhereAmI } from '../stages/WhereAmI';
+import { currentStage, stageCompletion, stageGroups } from '../stages/stageData';
 
 function Welcome({ onDismiss }: { onDismiss: () => void }) {
   return (
@@ -66,6 +69,10 @@ export default function DashboardPage() {
   const markWelcomeSeen = useAppStore((s) => s.markWelcomeSeen);
   const setLastSeenLiveTracks = useAppStore((s) => s.setLastSeenLiveTracks);
 
+  const navMode = settings.navMode;
+  const awarded = useAppStore((s) => s.xp.awarded);
+  const stage = currentStage(lessons);
+  const groups = stageGroups();
   const today = localDate();
   const next = nextLesson(START_FROM_ZERO, TRACKS, lessons);
   const level = levelProgress(xp);
@@ -108,6 +115,8 @@ export default function DashboardPage() {
         </div>
       )}
 
+      <WhereAmI stage={stage} />
+
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <p className="text-sm font-medium text-accent">Start from Zero path</p>
@@ -135,15 +144,16 @@ export default function DashboardPage() {
             </>
           ) : (
             <>
-              <h2 className="mt-1 text-xl font-semibold">
-                You have finished every available lesson
-              </h2>
+              <h2 className="mt-1 text-xl font-semibold">You have finished every lesson</h2>
               <p className="mt-1 text-muted">
-                New tracks arrive in the next sprints. Revisit the tools to stay sharp.
+                Prove it under pressure: take the Readiness Exam and run the production mini-labs.
               </p>
-              <ButtonLink className="mt-4" to="/tools">
-                Open the Tools Hub
-              </ButtonLink>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <ButtonLink variant="primary" to="/exam">
+                  Take the Readiness Exam
+                </ButtonLink>
+                <ButtonLink to="/labs">Open the mini-labs</ButtonLink>
+              </div>
             </>
           )}
         </Card>
@@ -276,15 +286,64 @@ export default function DashboardPage() {
         )}
       </Card>
 
-      <section aria-labelledby="roadmap-heading">
-        <h2 id="roadmap-heading" className="mb-3 text-lg font-semibold">
+      <section aria-labelledby="roadmap-heading" className="space-y-3">
+        <h2 id="roadmap-heading" className="text-lg font-semibold">
           Mastery roadmap
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {TRACKS.map((t) => (
-            <TrackCard key={t.id} track={t} score={prs.tracks.find((s) => s.trackId === t.id)} />
-          ))}
-        </div>
+        <NavModeSwitch />
+        {navMode === 'stages' ? (
+          <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {groups.map((g) => {
+              const c = stageCompletion(g, lessons, awarded);
+              return (
+                <li key={g.meta.stage}>
+                  <Link
+                    to={`/path#stage-${g.meta.stage}`}
+                    className={`flex h-full flex-col gap-1 rounded-xl border bg-surface p-4 hover:border-border-strong ${
+                      g.meta.stage === stage ? 'border-accent' : 'border-border'
+                    }`}
+                  >
+                    <span className="text-sm font-medium text-accent">Stage {g.meta.stage} of 6</span>
+                    <span className="font-semibold">{g.meta.title}</span>
+                    <span className="text-sm text-muted">{g.meta.topics.join(' · ')}</span>
+                    <span className="mt-auto pt-2 text-sm">
+                      {c.done} of {c.total} lessons and labs done
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {TRACKS.map((t) => (
+              <TrackCard key={t.id} track={t} score={prs.tracks.find((s) => s.trackId === t.id)} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="more-heading">
+        <h2 id="more-heading" className="mb-2 text-lg font-semibold">
+          Test and look up
+        </h2>
+        <ul className="grid gap-2 sm:grid-cols-3">
+          <li>
+            <ButtonLink className="w-full" to="/exam">
+              Readiness Exam
+            </ButtonLink>
+          </li>
+          <li>
+            <ButtonLink className="w-full" to="/labs">
+              Production Mini-Labs
+            </ButtonLink>
+          </li>
+          <li>
+            <ButtonLink className="w-full" to="/glossary">
+              Glossary
+            </ButtonLink>
+          </li>
+        </ul>
       </section>
 
       {lessonBookmarks.length > 0 && (

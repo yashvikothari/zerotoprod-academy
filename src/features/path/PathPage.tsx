@@ -1,82 +1,94 @@
-import { Link } from 'react-router';
-import { CheckCircle2, Circle, Clock3 } from 'lucide-react';
-import { TRACKS, getTrack } from '../../content/registry';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router';
+import { CheckCircle2, Circle } from 'lucide-react';
+import { TRACKS } from '../../content/registry';
 import { START_FROM_ZERO } from '../../content/path';
-import { parseLessonRef, TIER_LABEL } from '../../content/schema';
-import { availableLessonMap, nextLesson } from '../../domain/nextLesson';
+import { lessonRef, TIER_LABEL } from '../../content/schema';
+import { nextLesson } from '../../domain/nextLesson';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { useAppStore } from '../../store';
 import { Badge } from '../../ui/Badge';
 import { PageHeader } from '../../ui/PageHeader';
+import { NavModeSwitch } from '../stages/NavModeSwitch';
+import { StageLadder } from '../stages/StageLadder';
+import { SymptomJump } from '../stages/SymptomJump';
+import { WhereAmI } from '../stages/WhereAmI';
+import { currentStage } from '../stages/stageData';
 import { useProgressMap } from '../shared/useProgress';
 
-export default function PathPage() {
-  useDocumentTitle('Start from Zero');
+function TrackLists() {
   const progress = useProgressMap();
-  const lessons = availableLessonMap(TRACKS);
-  const next = nextLesson(START_FROM_ZERO, TRACKS, progress);
-  let step = 0;
   return (
-    <div>
+    <div className="grid gap-4 lg:grid-cols-2">
+      {TRACKS.map((t) => (
+        <section key={t.id} aria-labelledby={`tl-${t.id}`} className="rounded-xl border border-border bg-surface p-4">
+          <h2 id={`tl-${t.id}`} className="text-lg font-semibold">
+            <Link to={`/tracks/${t.id}`} className="hover:underline">
+              {t.title}
+            </Link>
+          </h2>
+          <p className="mt-1 text-sm text-muted">{t.description}</p>
+          {t.status === 'available' ? (
+            <ul className="mt-3 space-y-1">
+              {[...t.lessonIndex]
+                .sort((a, b) => a.stage - b.stage)
+                .map((l) => {
+                  const done = !!progress[lessonRef(t.id, l.id)]?.completedAt;
+                  return (
+                    <li key={l.id}>
+                      <Link
+                        to={`/tracks/${t.id}/${l.id}`}
+                        className="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-surface-2"
+                      >
+                        {done ? (
+                          <CheckCircle2 size={18} className="shrink-0 text-success" aria-hidden="true" />
+                        ) : (
+                          <Circle size={18} className="shrink-0 text-muted" aria-hidden="true" />
+                        )}
+                        <span className="sr-only">{done ? 'Completed: ' : 'Not completed: '}</span>
+                        <span className="min-w-0 flex-1">{l.title}</span>
+                        <Badge>Stage {l.stage}</Badge>
+                        <span className="sr-only">{TIER_LABEL[l.tier]}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-muted">Coming in Sprint {t.plannedSprint}</p>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** The Roadmap: the 6-stage beginner ladder or the 6 domain tracks, plus Symptom Quick-Jump. */
+export default function PathPage() {
+  useDocumentTitle('Roadmap');
+  const progress = useProgressMap();
+  const awarded = useAppStore((s) => s.xp.awarded);
+  const mode = useAppStore((s) => s.settings.navMode);
+  const next = nextLesson(START_FROM_ZERO, TRACKS, progress);
+  const stage = currentStage(progress);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' });
+  }, [hash, mode]);
+  return (
+    <div className="space-y-6">
       <PageHeader
-        title="Start from Zero"
-        subtitle="One ordered path across every track. Each lesson comes after everything it builds on."
+        title="Roadmap"
+        subtitle="Start from Zero climbs six stages in an order where nothing is skipped. Prefer a domain? Browse the six tracks instead. Prerequisites are advice, never locks."
       />
-      <ol className="space-y-2">
-        {START_FROM_ZERO.map((entry) => {
-          if ('plannedTrack' in entry) {
-            const t = getTrack(entry.plannedTrack);
-            return (
-              <li
-                key={entry.plannedTrack}
-                className="flex items-center gap-3 rounded-xl border border-dashed border-border p-3 text-muted"
-              >
-                <Clock3 size={20} aria-hidden="true" />
-                <span>
-                  {t?.title}: coming{' '}
-                  {t?.status === 'planned' ? `in Sprint ${t.plannedSprint}` : 'soon'}
-                </span>
-              </li>
-            );
-          }
-          const l = lessons.get(entry.ref);
-          const parsed = parseLessonRef(entry.ref);
-          if (!l || !parsed) return null;
-          step++;
-          const done = !!progress[entry.ref]?.completedAt;
-          const isNext = next.kind === 'lesson' && next.ref === entry.ref;
-          return (
-            <li key={entry.ref}>
-              <Link
-                to={`/tracks/${parsed.trackId}/${parsed.lessonId}`}
-                aria-current={isNext ? 'step' : undefined}
-                className={`flex items-center gap-3 rounded-xl border bg-surface p-3 hover:border-border-strong ${
-                  isNext ? 'border-accent' : 'border-border'
-                }`}
-              >
-                <span className="w-6 text-right font-mono text-sm text-muted">{step}</span>
-                {done ? (
-                  <>
-                    <CheckCircle2 size={20} className="text-success" aria-hidden="true" />
-                    <span className="sr-only">Completed</span>
-                  </>
-                ) : (
-                  <>
-                    <Circle size={20} className="text-muted" aria-hidden="true" />
-                    <span className="sr-only">Not completed</span>
-                  </>
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{l.title}</span>
-                  <span className="text-sm text-muted">
-                    {getTrack(l.trackId)?.shortTitle} · {TIER_LABEL[l.tier]} · {l.minutes} min
-                  </span>
-                </span>
-                {isNext && <Badge tone="accent">Next</Badge>}
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
+      <NavModeSwitch />
+      <WhereAmI stage={stage} />
+      <SymptomJump />
+      {mode === 'stages' ? (
+        <StageLadder progress={progress} awarded={awarded} current={stage} nextRef={next.kind === 'lesson' ? next.ref : undefined} />
+      ) : (
+        <TrackLists />
+      )}
     </div>
   );
 }

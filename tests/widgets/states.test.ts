@@ -13,9 +13,9 @@ import { DEFAULT_HPA_CONFIG } from '../../src/sim/devops/hpaPdb';
 import { DEFAULT_ROLLOUT_CONFIG } from '../../src/sim/devops/rollout';
 
 describe('widget catalog', () => {
-  it('has 16 widgets with unique ids, valid defaults and 7 standalone tools', () => {
-    expect(WIDGETS).toHaveLength(16);
-    expect(new Set(WIDGETS.map((w) => w.id)).size).toBe(16);
+  it('has 33 widgets with unique ids, valid defaults and 18 standalone tools', () => {
+    expect(WIDGETS).toHaveLength(33);
+    expect(new Set(WIDGETS.map((w) => w.id)).size).toBe(33);
     for (const w of WIDGETS)
       expect(w.stateSchema.safeParse(w.defaultState).success, w.id).toBe(true);
     expect(
@@ -24,12 +24,23 @@ describe('widget catalog', () => {
         .sort(),
     ).toEqual([
       'cache-simulator',
+      'cardinality-simulator',
+      'cidr-calculator',
+      'config-fixer',
       'dockerfile-optimizer',
+      'finops-hunter',
+      'iam-trimmer',
+      'log-triage-drill',
+      'packet-path-builder',
       'pipeline-builder',
       'pool-simulator',
+      'postmortem-builder',
       'query-plan-analyzer',
       'rollout-simulator',
       'rpo-rto-calculator',
+      'security-gatekeeper',
+      'slo-calculator',
+      'threat-model-mapper',
     ]);
   });
 

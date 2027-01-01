@@ -40,7 +40,7 @@ describe('export', () => {
     const e = buildExport(sample(), new Date('2026-05-03T00:00:00Z'));
     expect(e).toMatchObject({
       app: 'zerotoprod-academy',
-      version: 1,
+      version: 2,
       exportedAt: '2026-05-03T00:00:00.000Z',
     });
   });
@@ -92,6 +92,29 @@ describe('import validation', () => {
   });
 });
 
+describe('exam results', () => {
+  const attempt = (id: string, overall: number) => ({
+    id,
+    takenAt: '2026-05-02T10:00:00.000Z',
+    answers: { 'db-lock-storm': true },
+    axes: { databases: 100, devops: 67, 'cloud-ops': 33, devsecops: 0, 'cloud-security': 50, sre: 100 },
+    overall,
+  });
+
+  it('ride along in export and import', () => {
+    const state = { ...sample(), exam: { attempts: [attempt('exam-1', 58)] } };
+    const r = parseImport(...asFile(buildExport(state)), known);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.state.exam.attempts).toEqual([attempt('exam-1', 58)]);
+  });
+
+  it('merge as a union by attempt id', () => {
+    const local = { ...sample(), exam: { attempts: [attempt('exam-1', 58)] } };
+    const incoming = { ...sample(), exam: { attempts: [attempt('exam-1', 58), attempt('exam-2', 70)] } };
+    expect(mergeStates(local, incoming).exam.attempts.map((a) => a.id)).toEqual(['exam-1', 'exam-2']);
+  });
+});
+
 describe('merge', () => {
   it('keeps the union and the higher XP, and local settings win', () => {
     const local: PersistedState = {
@@ -129,13 +152,25 @@ describe('merge', () => {
 describe('migrations', () => {
   it('passes current-version data through', () => {
     const s = sample();
-    expect(migrate(s, 1)).toBe(s);
+    expect(migrate(s, 2)).toBe(s);
   });
   it('upgrades through the chain', () => {
-    expect(migrate({ x: 1 }, 0)).toEqual({ x: 1 });
+    expect(migrate({ x: 1 }, 0)).toEqual({
+      x: 1,
+      settings: { navMode: 'stages', lessonView: 'mental' },
+      exam: { attempts: [] },
+    });
+  });
+  it('upgrades a version 1 save without losing settings', () => {
+    const v1 = { lessons: {}, settings: { theme: 'light', seenWelcome: true } };
+    expect(migrate(v1, 1)).toEqual({
+      lessons: {},
+      settings: { navMode: 'stages', lessonView: 'mental', theme: 'light', seenWelcome: true },
+      exam: { attempts: [] },
+    });
   });
   it('rejects unknown and future versions', () => {
     expect(() => migrate({}, -1)).toThrow(MigrationError);
-    expect(() => migrate({}, 2)).toThrow(/newer version/);
+    expect(() => migrate({}, 3)).toThrow(/newer version/);
   });
 });

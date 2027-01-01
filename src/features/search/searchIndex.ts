@@ -2,6 +2,7 @@ import { GLOSSARY, TRACKS } from '../../content/registry';
 import { TIER_LABEL } from '../../content/schema';
 import type { SearchItem } from '../../domain/search';
 import { liveTools } from '../tools/toolList';
+import { LAB_SUMMARIES } from '../../content/labs/summaries';
 
 let cache: SearchItem[] | null = null;
 
@@ -39,6 +40,16 @@ export function searchItems(): SearchItem[] {
       text: [w.description],
       href: `/tools/${w.id}`,
       meta: 'Tool',
+    });
+  }
+  for (const lab of LAB_SUMMARIES) {
+    items.push({
+      kind: 'lab',
+      id: lab.id,
+      title: `Lab ${lab.letter}: ${lab.title}`,
+      text: [lab.summary, ...lab.symptoms],
+      href: `/labs/${lab.id}`,
+      meta: `Mini-lab · Stage ${lab.stage}`,
     });
   }
   cache = items;

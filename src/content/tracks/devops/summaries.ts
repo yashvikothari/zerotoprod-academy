@@ -12,6 +12,8 @@ export const linuxFundamentalsSummary: LessonSummary = {
   tags: ['linux', 'shell', 'process', 'port', 'permissions', 'chmod', 'systemd', 'journalctl'],
   prerequisites: [],
   questionCount: 4,
+  stage: 1,
+  symptoms: ['502-tls'],
 };
 
 export const gitWorkflowsSummary: LessonSummary = {
@@ -25,6 +27,8 @@ export const gitWorkflowsSummary: LessonSummary = {
   tags: ['git', 'branch', 'merge', 'rebase', 'revert', 'reset', 'force push'],
   prerequisites: ['devops/linux-fundamentals'],
   questionCount: 4,
+  stage: 1,
+  symptoms: ['bad-deploy'],
 };
 
 export const dockerBuildsSummary: LessonSummary = {
@@ -38,6 +42,8 @@ export const dockerBuildsSummary: LessonSummary = {
   tags: ['docker', 'container', 'image', 'layer', 'cache', 'multi-stage', 'dockerfile'],
   prerequisites: ['devops/linux-fundamentals'],
   questionCount: 4,
+  stage: 3,
+  symptoms: ['secret-leak'],
 };
 
 export const cicdPipelinesSummary: LessonSummary = {
@@ -51,6 +57,8 @@ export const cicdPipelinesSummary: LessonSummary = {
   tags: ['ci', 'cd', 'pipeline', 'dag', 'tests', 'deploy', 'approval'],
   prerequisites: ['devops/git-workflows', 'devops/docker-builds'],
   questionCount: 4,
+  stage: 3,
+  symptoms: ['bad-deploy'],
 };
 
 export const k8sCoreSummary: LessonSummary = {
@@ -64,6 +72,8 @@ export const k8sCoreSummary: LessonSummary = {
   tags: ['kubernetes', 'pod', 'deployment', 'service', 'ingress', 'labels', 'selector'],
   prerequisites: ['devops/docker-builds'],
   questionCount: 4,
+  stage: 3,
+  symptoms: ['502-tls', 'pod-oom-restarts'],
 };
 
 export const k8sConfigScalingSummary: LessonSummary = {
@@ -77,6 +87,8 @@ export const k8sConfigScalingSummary: LessonSummary = {
   tags: ['kubernetes', 'configmap', 'secret', 'hpa', 'autoscaling', 'pdb', 'drain'],
   prerequisites: ['devops/k8s-core'],
   questionCount: 4,
+  stage: 3,
+  symptoms: ['pod-oom-restarts', 'slo-timeout'],
 };
 
 export const helmGitopsSummary: LessonSummary = {
@@ -90,6 +102,8 @@ export const helmGitopsSummary: LessonSummary = {
   tags: ['helm', 'gitops', 'argo cd', 'flux', 'drift', 'sync', 'prune'],
   prerequisites: ['devops/k8s-core', 'devops/cicd-pipelines'],
   questionCount: 4,
+  stage: 3,
+  symptoms: ['config-reverted'],
 };
 
 export const progressiveRolloutsSummary: LessonSummary = {
@@ -103,6 +117,8 @@ export const progressiveRolloutsSummary: LessonSummary = {
   tags: ['canary', 'blue-green', 'rollout', 'rollback', 'progressive delivery', 'analysis'],
   prerequisites: ['devops/k8s-config-scaling', 'devops/cicd-pipelines'],
   questionCount: 4,
+  stage: 3,
+  symptoms: ['bad-deploy', 'slo-timeout'],
 };
 
 export const devopsLessonIndex: LessonSummary[] = [

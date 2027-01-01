@@ -14,6 +14,8 @@ export const relationalModelingSummary: LessonSummary = {
   tags: ['sql', 'schema', 'primary key', 'foreign key', '1nf', '2nf', '3nf'],
   prerequisites: [],
   questionCount: 4,
+  stage: 4,
+  symptoms: [],
 };
 
 export const acidTransactionsSummary: LessonSummary = {
@@ -27,6 +29,8 @@ export const acidTransactionsSummary: LessonSummary = {
   tags: ['transactions', 'isolation', 'locks', 'wal', 'durability', 'postgresql'],
   prerequisites: ['databases/relational-modeling'],
   questionCount: 4,
+  stage: 4,
+  symptoms: ['db-locks'],
 };
 
 export const indexesQueryPlansSummary: LessonSummary = {
@@ -40,6 +44,8 @@ export const indexesQueryPlansSummary: LessonSummary = {
   tags: ['postgresql', 'performance', 'explain', 'b-tree', 'seq scan', 'index scan'],
   prerequisites: ['databases/relational-modeling'],
   questionCount: 5,
+  stage: 4,
+  symptoms: ['slo-timeout'],
 };
 
 export const mvccVacuumBloatSummary: LessonSummary = {
@@ -53,6 +59,8 @@ export const mvccVacuumBloatSummary: LessonSummary = {
   tags: ['mvcc', 'vacuum', 'autovacuum', 'bloat', 'dead tuples', 'postgresql'],
   prerequisites: ['databases/acid-transactions'],
   questionCount: 4,
+  stage: 5,
+  symptoms: ['db-locks', 'slo-timeout'],
 };
 
 export const connectionPoolingSummary: LessonSummary = {
@@ -66,6 +74,8 @@ export const connectionPoolingSummary: LessonSummary = {
   tags: ['pgbouncer', 'connections', 'max_connections', 'pool', 'postgresql', 'queueing'],
   prerequisites: ['databases/acid-transactions', 'devops/linux-fundamentals'],
   questionCount: 4,
+  stage: 5,
+  symptoms: ['db-locks', 'slo-timeout'],
 };
 
 export const objectStorageSummary: LessonSummary = {
@@ -79,6 +89,8 @@ export const objectStorageSummary: LessonSummary = {
   tags: ['object storage', 's3', 'bucket', 'versioning', 'lifecycle', 'delete marker'],
   prerequisites: ['devops/linux-fundamentals'],
   questionCount: 3,
+  stage: 4,
+  symptoms: ['cost-leak'],
 };
 
 export const redisCachingSummary: LessonSummary = {
@@ -92,6 +104,8 @@ export const redisCachingSummary: LessonSummary = {
   tags: ['redis', 'cache', 'cache-aside', 'ttl', 'eviction', 'lru', 'stampede'],
   prerequisites: ['databases/indexes-query-plans', 'databases/connection-pooling'],
   questionCount: 4,
+  stage: 5,
+  symptoms: ['slo-timeout'],
 };
 
 export const replicationPitrSummary: LessonSummary = {
@@ -105,6 +119,8 @@ export const replicationPitrSummary: LessonSummary = {
   tags: ['replication', 'failover', 'backup', 'pitr', 'wal', 'rpo', 'rto', 'disaster recovery'],
   prerequisites: ['databases/mvcc-vacuum-bloat', 'databases/connection-pooling'],
   questionCount: 4,
+  stage: 5,
+  symptoms: ['bad-deploy'],
 };
 
 export const databasesLessonIndex: LessonSummary[] = [

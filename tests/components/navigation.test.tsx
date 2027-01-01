@@ -17,8 +17,9 @@ describe('app shell navigation', () => {
       within(tabs)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['Home', 'Tracks', 'Tools', 'Glossary', 'Me']);
-    expect(within(sidebar).getByRole('link', { name: 'Start from Zero' })).toBeInTheDocument();
+    ).toEqual(['Home', 'Roadmap', 'Labs', 'Tools', 'Me']);
+    for (const name of ['Roadmap', 'Mini-Labs', 'Readiness Exam', 'Glossary'])
+      expect(within(sidebar).getByRole('link', { name })).toBeInTheDocument();
     expect(
       within(sidebar).getAllByRole('link', {
         name: /Cloud Ops|DevSecOps|Cloud Security|SRE|Databases|DevOps/,
@@ -42,6 +43,7 @@ describe('app shell navigation', () => {
     '/tracks/databases/nope',
     '/tracks/sre/slis-slos-error-budgets',
     '/tools/nope',
+    '/labs/nope',
     '/glossary/nope',
   ])('renders Not Found for %s', async (path) => {
     renderApp(path);

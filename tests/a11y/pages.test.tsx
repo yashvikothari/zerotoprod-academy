@@ -1,6 +1,7 @@
 import axe from 'axe-core';
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { useAppStore } from '../../src/store';
 import { renderApp, resetStore } from '../helpers';
 
 async function seriousViolations(container: HTMLElement) {
@@ -30,9 +31,36 @@ describe('accessibility (axe)', () => {
     expect(await seriousViolations(container)).toEqual([]);
   });
 
-  it('planned track view', async () => {
-    const { container } = renderApp('/tracks/sre');
-    await screen.findByRole('heading', { level: 1, name: 'Site Reliability Engineering' });
+  it('roadmap in both navigation modes', async () => {
+    const { container, unmount } = renderApp('/path');
+    await screen.findByRole('heading', { level: 1, name: 'Roadmap' });
+    expect(await seriousViolations(container)).toEqual([]);
+    unmount();
+    useAppStore.getState().setNavMode('tracks');
+    const second = renderApp('/path');
+    await screen.findByRole('heading', { level: 1, name: 'Roadmap' });
+    expect(await seriousViolations(second.container)).toEqual([]);
+  });
+
+  it('mini-labs list and a lab page', async () => {
+    const { container, unmount } = renderApp('/labs');
+    await screen.findByRole('heading', { level: 1, name: 'Production Mini-Labs' });
+    expect(await seriousViolations(container)).toEqual([]);
+    unmount();
+    const lab = renderApp('/labs/lab-a-lock-storm');
+    await screen.findByRole('region', { name: 'The 2 AM Lock Queue & Connection Storm' }, { timeout: 5000 });
+    expect(await seriousViolations(lab.container)).toEqual([]);
+  });
+
+  it('readiness exam', async () => {
+    const { container } = renderApp('/exam');
+    await screen.findByRole('heading', { level: 1, name: 'Production Readiness Exam' });
+    expect(await seriousViolations(container)).toEqual([]);
+  });
+
+  it('lesson in the Mental Model view', async () => {
+    const { container } = renderApp('/tracks/sre/golden-signals-slos');
+    await screen.findByRole('heading', { level: 1, name: 'Golden Signals, SLOs, Error Budgets & Burn-Rate Alerts' });
     expect(await seriousViolations(container)).toEqual([]);
   });
 
@@ -46,7 +74,7 @@ describe('accessibility (axe)', () => {
     ['databases/replication-pitr', 'Replication, Failover & PITR Backups', 'RPO/RTO Calculator'],
     ['devops/progressive-rollouts', 'Blue-Green & Canary Rollouts', 'Rollout Simulator'],
   ])('lesson %s (one per tier)', async (ref, title, widget) => {
-    const { container } = renderApp(`/tracks/${ref}`);
+    const { container } = renderApp(`/tracks/${ref}#lab`);
     await screen.findByRole('heading', { level: 1, name: title });
     await screen.findByRole('region', { name: widget }, { timeout: 5000 });
     expect(await seriousViolations(container)).toEqual([]);

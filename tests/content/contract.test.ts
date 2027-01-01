@@ -14,6 +14,11 @@ import {
 import { termRefs } from '../../src/ui/inlineParser';
 import { WIDGETS } from '../../src/widgets/registry';
 import { CUSTOM_DIAGRAMS } from '../../src/diagrams/Diagram';
+import { DRILLS } from '../../src/content/labs';
+import { LAB_SUMMARIES } from '../../src/content/labs/summaries';
+import { STAGES, SYMPTOMS } from '../../src/content/stages';
+import { EXAM_QUESTIONS } from '../../src/content/exam';
+import { TRACK_IDS, SYMPTOM_IDS } from '../../src/content/schema';
 
 async function allLessons(): Promise<Lesson[]> {
   const lists = await Promise.all(
@@ -219,5 +224,84 @@ describe('learning path', () => {
       state.set(ref, 'done');
     };
     for (const ref of available.keys()) visit(ref);
+  });
+});
+
+describe('stage ladder', () => {
+  const available = new Map<string, LessonSummary>(
+    TRACKS.flatMap((t) =>
+      t.status === 'available' ? t.lessonIndex.map((l) => [lessonRef(t.id, l.id), l] as const) : [],
+    ),
+  );
+  const order = START_FROM_ZERO.flatMap((e) => ('ref' in e ? [e.ref] : []));
+
+  it('defines six stages and labels for every symptom', () => {
+    expect(STAGES.map((s) => s.stage)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(SYMPTOMS.map((s) => s.id).sort()).toEqual([...SYMPTOM_IDS].sort());
+  });
+
+  it('never places a prerequisite in a later stage than the lesson that needs it', () => {
+    for (const [ref, l] of available)
+      for (const p of l.prerequisites)
+        expect(available.get(p)!.stage, `${p} stage <= ${ref} stage`).toBeLessThanOrEqual(l.stage);
+  });
+
+  it('orders the Start from Zero path by stage, never going backwards', () => {
+    const stages = order.map((r) => available.get(r)!.stage);
+    expect(stages).toEqual([...stages].sort((a, b) => a - b));
+    for (const s of STAGES) expect(stages, `stage ${s.stage} has lessons`).toContain(s.stage);
+  });
+
+  it('every widget points at an existing lesson', () => {
+    for (const w of WIDGETS) expect(available.has(w.lessonRef), `${w.id} -> ${w.lessonRef}`).toBe(true);
+  });
+});
+
+describe('production mini-labs', () => {
+  it('lists only mini-lab drills, A to E', () => {
+    expect(DRILLS.filter((d) => d.miniLab).map((d) => d.id).sort()).toEqual(LAB_SUMMARIES.map((l) => l.id).sort());
+  });
+
+  it('lists labs A to E in sync with their drill scenarios', () => {
+    expect(LAB_SUMMARIES.map((l) => l.letter)).toEqual(['A', 'B', 'C', 'D', 'E']);
+    for (const lab of LAB_SUMMARIES) {
+      const d = DRILLS.find((x) => x.id === lab.id);
+      expect(d, lab.id).toBeDefined();
+      expect(d?.title).toBe(lab.title);
+      expect(d?.stage).toBe(lab.stage);
+      expect(d?.symptoms).toEqual(lab.symptoms);
+      expect(d?.trackId).toBe(lab.trackId);
+      expect(d?.miniLab).toBe(true);
+      expect(WIDGETS.find((w) => w.id === lab.id), `${lab.id} widget`).toBeDefined();
+      expect([5, 6]).toContain(lab.stage);
+    }
+  });
+
+  it('every drill has goals, traps, 3-tier hints and a first-principles takeaway', () => {
+    for (const d of DRILLS) {
+      expect(d.goals.length, d.id).toBeGreaterThan(0);
+      expect(d.actions.some((a) => a.kind === 'trap'), `${d.id} traps`).toBe(true);
+      expect(d.hints, `${d.id} hints`).toHaveLength(3);
+      expect(d.takeaway.options.some((o) => o.id === d.takeaway.correct), d.id).toBe(true);
+    }
+  });
+});
+
+describe('readiness exam', () => {
+  it('has 18 to 24 scenario questions covering all six tracks evenly', () => {
+    expect(EXAM_QUESTIONS.length).toBeGreaterThanOrEqual(18);
+    expect(EXAM_QUESTIONS.length).toBeLessThanOrEqual(24);
+    expect(new Set(EXAM_QUESTIONS.map((q) => q.id)).size).toBe(EXAM_QUESTIONS.length);
+    for (const t of TRACK_IDS)
+      expect(EXAM_QUESTIONS.filter((q) => q.trackId === t).length, t).toBeGreaterThanOrEqual(3);
+  });
+
+  it('every question has a valid answer and links to a real lesson or lab', () => {
+    const refs = new Set(TRACKS.flatMap((t) => (t.status === 'available' ? t.lessonIndex.map((l) => lessonRef(t.id, l.id)) : [])));
+    for (const q of EXAM_QUESTIONS) {
+      expect(q.options.some((o) => o.id === q.correct), q.id).toBe(true);
+      expect(refs.has(q.study), `${q.id} study ${q.study}`).toBe(true);
+      if (q.labId) expect(LAB_SUMMARIES.some((l) => l.id === q.labId), q.id).toBe(true);
+    }
   });
 });
